@@ -1,0 +1,214 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Ubiquiti Wave Fiber ONU: GPON ONU built on the Realtek RTL9601D
+ * with 64 MiB of DRAM and 16 MiB of Macronix SPI NOR flash.
+ */
+
+/dts-v1/;
+
+#include "rtl9602c.dtsi"
+
+/ {
+	model = "Ubiquiti Wave Fiber ONU";
+	compatible = "ubnt,wave-fiber-onu", "realtek,rtl9602c";
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x04000000>;
+	};
+
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		ramoops@2eef000 {
+			compatible = "ramoops";
+			reg = <0x02eef000 0x10000>;
+			console-size = <0x8000>;
+			record-size = <0x4000>;
+			ecc-size = <16>;
+			no-map;
+		};
+
+		pbo_ds: pbo@2eff000 {
+			reg = <0x02eff000 0x101000>;
+			no-map;
+		};
+
+		pbo_us: pbo@3eff000 {
+			reg = <0x03eff000 0x101000>;
+			no-map;
+		};
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		pon1_white {
+			label = "pon1:white";
+			gpios = <&gpio0 3 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+
+		pon2_white {
+			label = "pon2:white";
+			gpios = <&gpio1 3 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+
+		pon3_white {
+			label = "pon3:white";
+			gpios = <&gpio0 0 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+
+		pon1_red {
+			label = "pon1:red";
+			gpios = <&gpio1 8 GPIO_ACTIVE_LOW>;
+			default-state = "on";
+			linux,default-trigger = "timer";
+		};
+
+		pon2_red {
+			label = "pon2:red";
+			gpios = <&gpio1 9 GPIO_ACTIVE_HIGH>;
+			default-state = "on";
+			linux,default-trigger = "timer";
+		};
+
+		pon3_red {
+			label = "pon3:red";
+			gpios = <&gpio0 5 GPIO_ACTIVE_HIGH>;
+			default-state = "on";
+			linux,default-trigger = "timer";
+		};
+	};
+
+	chosen {
+		stdout-path = &uart0;
+		bootargs = "panic=10 console=ttyS0,115200";
+	};
+
+	mdio {
+		compatible = "virtual,mdio-gpio";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		gpios = <&gpio0 26 GPIO_ACTIVE_HIGH>, /* MDC */
+			<&gpio0 27 GPIO_ACTIVE_HIGH>; /* MDIO */
+
+		phy5: ethernet-phy@5 {
+			reg = <5>;
+			reset-gpios = <&gpio0 10 GPIO_ACTIVE_LOW>;
+			reset-assert-us = <20000>;
+			reset-deassert-us = <100000>;
+		};
+	};
+};
+
+&spi {
+	status = "okay";
+
+	flash@0 {
+		compatible = "jedec,spi-nor";
+		reg = <0>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "boot";
+				reg = <0x000000 0x040000>;
+				read-only;
+			};
+
+			partition@40000 {
+				label = "env";
+				reg = <0x040000 0x002000>;
+			};
+
+			partition@42000 {
+				label = "env2";
+				reg = <0x042000 0x002000>;
+			};
+
+			partition@44000 {
+				label = "config";
+				reg = <0x044000 0x03c000>;
+			};
+
+			partition@80000 {
+				label = "k0";
+				reg = <0x080000 0x200000>;
+				read-only;
+			};
+
+			partition@280000 {
+				label = "r0";
+				reg = <0x280000 0x530000>;
+				read-only;
+			};
+
+			partition@830000 {
+				label = "k1";
+				reg = <0x830000 0x200000>;
+			};
+
+			partition@a30000 {
+				label = "r1";
+				reg = <0xa30000 0x530000>;
+			};
+
+			partition@7b0000 {
+				label = "oops";
+				reg = <0x7b0000 0x070000>;
+			};
+
+			partition@820000 {
+				label = "rr";
+				reg = <0x820000 0x010000>;
+			};
+
+			partition@f60000 {
+				label = "data";
+				reg = <0xf60000 0x080000>;
+			};
+
+			partition@fe0000 {
+				label = "hw";
+				reg = <0xfe0000 0x010000>;
+				read-only;
+			};
+
+			partition@ff0000 {
+				label = "sec";
+				reg = <0xff0000 0x010000>;
+				read-only;
+			};
+		};
+	};
+};
+
+&switch {
+	memory-region = <&pbo_us>, <&pbo_ds>;
+	memory-region-names = "pbo-us", "pbo-ds";
+	realtek,pon-optics = <&laser>;
+
+	ports {
+		port@0 {
+			phy-handle = <&phy5>;
+			phy-mode = "2500base-x";
+			/delete-node/ fixed-link;
+		};
+	};
+};
+
+&switch_i2c {
+	laser: laser-driver@50 {
+		compatible = "semtech,gn25l95";
+		reg = <0x50>;
+		tx-disable-gpios = <&gpio0 13 GPIO_ACTIVE_HIGH>;
+	};
+};

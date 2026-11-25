@@ -1,0 +1,79 @@
+#!/bin/sh
+# Ubiquiti Wave Fiber ONU - PON Signal & Alarm LED Monitor Service
+# Controls PON status LEDs based on optical LOS alarm and PLOAM state
+
+PON1_W="/sys/class/leds/pon1:white"
+PON1_R="/sys/class/leds/pon1:red"
+PON2_W="/sys/class/leds/pon2:white"
+PON2_R="/sys/class/leds/pon2:red"
+PON3_W="/sys/class/leds/pon3:white"
+PON3_R="/sys/class/leds/pon3:red"
+
+set_led() {
+    led="$1"
+    val="$2"
+    if [ -d "$led" ]; then
+        echo none > "$led/trigger" 2>/dev/null
+        echo "$val" > "$led/brightness" 2>/dev/null
+    fi
+}
+
+all_off() {
+    set_led "$PON1_R" 0
+    set_led "$PON2_R" 0
+    set_led "$PON3_R" 0
+    set_led "$PON1_W" 0
+    set_led "$PON2_W" 0
+    set_led "$PON3_W" 0
+}
+
+all_off
+cycle=1
+
+while true; do
+    pon_status=$(pon -s 2>/dev/null)
+
+    # Check for Loss of Signal (LOS) alarm
+    if echo "$pon_status" | grep -q "LOS"; then
+        set_led "$PON1_W" 0
+        set_led "$PON2_W" 0
+        set_led "$PON3_W" 0
+
+        case $cycle in
+            1)
+                set_led "$PON1_R" 1
+                set_led "$PON2_R" 0
+                set_led "$PON3_R" 0
+                cycle=2
+                ;;
+            2)
+                set_led "$PON1_R" 0
+                set_led "$PON2_R" 1
+                set_led "$PON3_R" 0
+                cycle=3
+                ;;
+            3)
+                set_led "$PON1_R" 0
+                set_led "$PON2_R" 0
+                set_led "$PON3_R" 1
+                cycle=1
+                ;;
+        esac
+        sleep 1
+    else
+        set_led "$PON1_R" 0
+        set_led "$PON2_R" 0
+        set_led "$PON3_R" 0
+
+        if echo "$pon_status" | grep -q "O5 operation"; then
+            set_led "$PON1_W" 1
+            set_led "$PON2_W" 1
+            set_led "$PON3_W" 1
+        else
+            set_led "$PON1_W" 1
+            set_led "$PON2_W" 0
+            set_led "$PON3_W" 0
+        fi
+        sleep 2
+    fi
+done

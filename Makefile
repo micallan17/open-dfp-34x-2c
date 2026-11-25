@@ -163,7 +163,7 @@ ram-image:
 	$(RAM_MAKE) rtl9602c_defconfig
 	linux/scripts/config --file "$(RAM_OUT)/kernel/.config" --enable BLK_DEV_INITRD \
 	  --set-str INITRAMFS_SOURCE "$(RAM_OUT)/root $(CURDIR)/br2-external/board/dfp-34x-2c3/initramfs.list" \
-	  --set-val INITRAMFS_ROOT_UID 0 --set-val INITRAMFS_ROOT_GID 0
+	  --set-val INITRAMFS_ROOT_UID -1 --set-val INITRAMFS_ROOT_GID -1
 	$(if $(filter no,$(RAM_DIAG)),,linux/scripts/config --file "$(RAM_OUT)/kernel/.config" $(RAM_DIAG_KCONFIG))
 	$(if $(OPEN_DFP_34X_2C_RAM_KCONFIG),linux/scripts/config --file "$(RAM_OUT)/kernel/.config" $(OPEN_DFP_34X_2C_RAM_KCONFIG))
 	$(RAM_MAKE) olddefconfig

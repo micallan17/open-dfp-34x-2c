@@ -6,4 +6,4 @@
 #
 dtb-$(CONFIG_MACH_REALTEK_RTL)	+= cisco_sg220-26.dtb
 dtb-$(CONFIG_MACH_REALTEK_RTL)	+= cameo-rtl9302c-2x-rtl8224-2xge.dtb
-dtb-$(CONFIG_RTL9602C)		+= dfp-34x-2c3.dtb
+dtb-$(CONFIG_RTL9602C)		+= ubnt-wave-fiber-onu.dtb

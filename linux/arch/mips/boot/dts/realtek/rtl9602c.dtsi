@@ -136,6 +136,14 @@
 			ngpios = <32>;
 		};
 
+		gpio1: gpio@1800331c {
+			compatible = "realtek,rtl9602c-gpio";
+			reg = <0x1800331c 0x1c>;
+			gpio-controller;
+			#gpio-cells = <2>;
+			ngpios = <32>;
+		};
+
 		/*
 		 * The console UART. The platform code registers the port
 		 * itself, and no driver binds this node in this kernel. From

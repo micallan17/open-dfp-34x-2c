@@ -2223,7 +2223,8 @@ static void rtl9602c_teardown(struct dsa_switch *ds)
 static void rtl9602c_phylink_get_caps(struct dsa_switch *ds, int port,
 				      struct phylink_config *config)
 {
-	config->mac_capabilities = MAC_2500FD | MAC_1000FD | MAC_SYM_PAUSE;
+	config->mac_capabilities = MAC_2500FD | MAC_1000FD | MAC_100FD | MAC_10FD |
+				   MAC_SYM_PAUSE | MAC_ASYM_PAUSE;
 
 	switch (port) {
 	case RTL9602C_PORT_SFP:

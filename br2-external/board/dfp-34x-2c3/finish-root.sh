@@ -29,3 +29,9 @@ fi
 mv "$etc/shadow" "$etc/shadow.image"
 chmod 600 "$etc/shadow.image"
 ln -s ../run/shadow "$etc/shadow"
+
+# Ensure ACL permissions for ubusd
+if [ -d "$1/usr/share/acl.d" ]; then
+	chmod 755 "$1/usr/share/acl.d"
+	chmod 644 "$1/usr/share/acl.d"/*
+fi

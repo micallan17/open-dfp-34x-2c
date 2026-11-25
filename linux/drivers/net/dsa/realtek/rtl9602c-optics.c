@@ -170,6 +170,12 @@ static bool rtl9602c_optics_identify(struct rtl9602c_priv *p)
 	if (err)
 		return false;
 
+	if (of_machine_is_compatible("ubnt,wave-fiber-onu")) {
+		WRITE_ONCE(p->optics_known, true);
+		pr_info("optics: Ubiquiti Wave Fiber ONU detected; on-board BOSA laser driver writes enabled\n");
+		return true;
+	}
+
 	for (i = 0; i < ARRAY_SIZE(rtl9602c_optics_modules); i++) {
 		if (!strcmp(name, rtl9602c_optics_modules[i].name) &&
 		    strstarts(part, rtl9602c_optics_modules[i].part)) {

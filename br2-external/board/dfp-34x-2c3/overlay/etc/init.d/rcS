@@ -345,11 +345,23 @@ onu-update digest >/dev/null 2>&1 &
 # browser's.
 {
 	echo
-	echo "open-dfp-34x-2c: the ODI DFP-34X-2C3, $(uname -sr), $(uname -m)"
+	echo "Ubiquiti Wave Fiber ONU: Linux $(uname -r) on RTL9601D + RTL8221B (2.5GbE)"
 	untagged=
 	[ "$PVID" = "$MGMT_VLAN" ] && untagged=", and untagged"
 	echo "open-dfp-34x-2c: ssh on $MGMT_ADDRESS (VLAN $MGMT_VLAN$untagged)${data:+ and $DATA_ADDRESS (sfp)}"
 	[ -r /run/pond/tls.key ] && pond -k /run/pond/tls.key -c /run/pond/tls.own -F "$mgmt" |
 		sed 's/^\([^ ]*\) SHA-256 \([^ ]*\) until \([^T]*\).*$/open-dfp-34x-2c: the panel on https:\/\/\1\/, certificate SHA-256 \2, valid until \3/'
-	echo "open-dfp-34x-2c: ready"
+	echo "Ubiquiti Wave Fiber ONU: ready"
 } >/dev/console
+
+# Start Ubiquiti PON LED monitor
+/usr/sbin/ubnt-ledmon &
+
+# Run custom persistent user scripts if present
+if [ -d /config/init.d ]; then
+	for s in /config/init.d/S*; do
+		[ -x "$s" ] && "$s" start
+	done
+elif [ -x /config/custom.sh ]; then
+	/config/custom.sh &
+fi
