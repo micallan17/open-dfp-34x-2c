@@ -1276,6 +1276,26 @@ static int rtl822x_config_init(struct phy_device *phydev)
 	return rtl822x_set_serdes_option_mode(phydev, true);
 }
 
+static int rtl8221b_c22_read_mmd(struct phy_device *phydev, int devnum, u16 regnum)
+{
+	struct mii_bus *bus = phydev->mdio.bus;
+
+	if (bus && bus->read_c45)
+		return bus->read_c45(bus, phydev->mdio.addr, devnum, regnum);
+
+	return -EOPNOTSUPP;
+}
+
+static int rtl8221b_c22_write_mmd(struct phy_device *phydev, int devnum, u16 regnum, u16 val)
+{
+	struct mii_bus *bus = phydev->mdio.bus;
+
+	if (bus && bus->write_c45)
+		return bus->write_c45(bus, phydev->mdio.addr, devnum, regnum, val);
+
+	return -EOPNOTSUPP;
+}
+
 static int rtl822xb_config_init(struct phy_device *phydev)
 {
 	int ret;
@@ -1284,13 +1304,17 @@ static int rtl822xb_config_init(struct phy_device *phydev)
 	if (ret)
 		return ret;
 
-	/* Configure RTL8221B LEDs (MMD 31 / MDIO_MMD_VEND2) matching stock hardware */
-	phy_write_mmd(phydev, MDIO_MMD_VEND2, 0xd030, 0x2222);
+	/* Configure RTL8221B hardware LED pins (MMD 31 / MDIO_MMD_VEND2)
+	 * Exact sequence reverse-engineered from Ubiquiti stock kernel:
+	 * 0xd032: 0x00a7 (LED1 speed mask: 10M, 100M, 1000M, 2500M)
+	 * 0xd040: 0x311f (LED mode: activity blink + steady on link)
+	 * 0xd044: 0x00fa (LED output enable and polarity control)
+	 */
 	phy_write_mmd(phydev, MDIO_MMD_VEND2, 0xd032, 0x00a7);
 	phy_write_mmd(phydev, MDIO_MMD_VEND2, 0xd040, 0x311f);
 	phy_write_mmd(phydev, MDIO_MMD_VEND2, 0xd044, 0x00fa);
 
-	phydev_info(phydev, "RTL8221B LEDs configured: Mode=0x%04x L1=0x%04x Pol=0x%04x\n",
+	phydev_info(phydev, "RTL8221B LEDs configured: Mode=0x%04x L1=0x%04x Output=0x%04x\n",
 		    phy_read_mmd(phydev, MDIO_MMD_VEND2, 0xd040),
 		    phy_read_mmd(phydev, MDIO_MMD_VEND2, 0xd032),
 		    phy_read_mmd(phydev, MDIO_MMD_VEND2, 0xd044));
@@ -1403,6 +1427,7 @@ static int rtl822x_read_status(struct phy_device *phydev)
 
 static int rtl822xb_read_status(struct phy_device *phydev)
 {
+	bool old_link = phydev->link;
 	int ret;
 
 	ret = rtl822x_read_status(phydev);
@@ -1410,6 +1435,12 @@ static int rtl822xb_read_status(struct phy_device *phydev)
 		return ret;
 
 	rtl822xb_update_interface(phydev);
+
+	if (!old_link && phydev->link) {
+		phy_write_mmd(phydev, MDIO_MMD_VEND2, 0xd032, 0x00a7);
+		phy_write_mmd(phydev, MDIO_MMD_VEND2, 0xd040, 0x311f);
+		phy_write_mmd(phydev, MDIO_MMD_VEND2, 0xd044, 0x00fa);
+	}
 
 	return 0;
 }
@@ -1501,6 +1532,7 @@ static int rtl822x_c45_soft_reset(struct phy_device *phydev)
 
 static int rtl822xb_c45_read_status(struct phy_device *phydev)
 {
+	bool old_link = phydev->link;
 	int ret;
 
 	ret = rtl822x_c45_read_status(phydev);
@@ -1508,6 +1540,12 @@ static int rtl822xb_c45_read_status(struct phy_device *phydev)
 		return ret;
 
 	rtl822xb_update_interface(phydev);
+
+	if (!old_link && phydev->link) {
+		phy_write_mmd(phydev, MDIO_MMD_VEND2, 0xd032, 0x00a7);
+		phy_write_mmd(phydev, MDIO_MMD_VEND2, 0xd040, 0x311f);
+		phy_write_mmd(phydev, MDIO_MMD_VEND2, 0xd044, 0x00fa);
+	}
 
 	return 0;
 }
@@ -1926,6 +1964,8 @@ static struct phy_driver realtek_drvs[] = {
 		.resume         = rtlgen_resume,
 		.read_page      = rtl821x_read_page,
 		.write_page     = rtl821x_write_page,
+		.read_mmd       = rtl8221b_c22_read_mmd,
+		.write_mmd      = rtl8221b_c22_write_mmd,
 	}, {
 		.match_phy_device = rtl8221b_vb_cg_c45_match_phy_device,
 		.name           = "RTL8221B-VB-CG 2.5Gbps PHY (C45)",
@@ -1950,6 +1990,8 @@ static struct phy_driver realtek_drvs[] = {
 		.resume         = rtlgen_resume,
 		.read_page      = rtl821x_read_page,
 		.write_page     = rtl821x_write_page,
+		.read_mmd       = rtl8221b_c22_read_mmd,
+		.write_mmd      = rtl8221b_c22_write_mmd,
 	}, {
 		.match_phy_device = rtl8221b_vm_cg_c45_match_phy_device,
 		.name           = "RTL8221B-VM-CG 2.5Gbps PHY (C45)",
