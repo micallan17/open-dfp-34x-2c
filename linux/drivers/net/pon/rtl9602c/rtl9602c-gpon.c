@@ -156,9 +156,12 @@ static void rtl9602c_pon_analog_init(struct rtl9602c_pon *p)
 	 * maker configures it, the receiver detects the signal only with SD_POR
 	 * set (measured).
 	 */
-	rtl9602c_pon_rmw(p, RTL9602C_SERDES_ANA_RX_CFG,
-			 RTL9602C_SERDES_ANA_RX_CFG_CDR_AFE | RTL9602C_SERDES_ANA_RX_CFG_SD_POR,
-		     RTL9602C_SERDES_ANA_RX_CFG_CDR_AFE | RTL9602C_SERDES_ANA_RX_CFG_SD_POR);
+	{
+		u32 sd_por = of_machine_is_compatible("ubnt,wave-fiber-onu") ? 0 : RTL9602C_SERDES_ANA_RX_CFG_SD_POR;
+		rtl9602c_pon_rmw(p, RTL9602C_SERDES_ANA_RX_CFG,
+				 RTL9602C_SERDES_ANA_RX_CFG_CDR_AFE | RTL9602C_SERDES_ANA_RX_CFG_SD_POR,
+			     RTL9602C_SERDES_ANA_RX_CFG_CDR_AFE | sd_por);
+	}
 
 	/*
 	 * Force the analog line-rate profile to GPON's, 2.48832 Gbit/s down and
@@ -2934,9 +2937,13 @@ static int rtl9602c_gpon_bringup(struct rtl9602c_pon *p)
 	 * pin as signal detect, which would make this the right polarity, and
 	 * that either bit is needed are not verified.
 	 */
-	rtl9602c_pon_rmw(p, RTL9602C_GTC_DS_LOS,
-			 RTL9602C_GTC_DS_LOS_OPTIC_EN | RTL9602C_GTC_DS_LOS_OPTIC_POL,
-		     RTL9602C_GTC_DS_LOS_OPTIC_EN | RTL9602C_GTC_DS_LOS_OPTIC_POL);
+	{
+		u32 optic_los = of_machine_is_compatible("ubnt,wave-fiber-onu") ? 0 :
+				(RTL9602C_GTC_DS_LOS_OPTIC_EN | RTL9602C_GTC_DS_LOS_OPTIC_POL);
+		rtl9602c_pon_rmw(p, RTL9602C_GTC_DS_LOS,
+				 RTL9602C_GTC_DS_LOS_OPTIC_EN | RTL9602C_GTC_DS_LOS_OPTIC_POL,
+			     optic_los);
+	}
 
 	/*
 	 * Downstream FEC detection threshold 0, where it resets to 1; nothing
