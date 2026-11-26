@@ -257,7 +257,7 @@ void omcid_want(struct buf *out)
  */
 static void bridge_down(void)
 {
-	static const char *const devs[] = { "sfp", "pon" };
+	static const char *const devs[] = { "eth0", "pon" };
 
 	run(RUN_QUIET_ERR, "onu-nl", "link", "del", "omcibr0", NULL);
 	for (size_t d = 0; d < ARRAY_SIZE(devs); d++) {

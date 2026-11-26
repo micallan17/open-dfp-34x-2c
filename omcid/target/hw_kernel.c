@@ -86,7 +86,7 @@
  */
 #define UNI_PORT 0u
 #define PON_PORT 2u
-#define UNI_IFNAME "sfp"
+#define UNI_IFNAME "eth0"
 #define PON_IFNAME "pon"
 #define MGMT_IFNAME "mgmt"
 

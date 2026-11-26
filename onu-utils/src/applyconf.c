@@ -391,7 +391,7 @@ char *link_of(const char *vlan, char *out)
 	if (*vlan)
 		valf(out, "lan%s", vlan);
 	else
-		copy_val(out, "sfp");
+		copy_val(out, "eth0");
 	return out;
 }
 
@@ -648,7 +648,7 @@ char *lan_if(int n, char *out)
 	if (*lan_setting(n, "VLAN"))
 		valf(out, "net%d", n);
 	else
-		copy_val(out, "sfp");
+		copy_val(out, "eth0");
 	return out;
 }
 

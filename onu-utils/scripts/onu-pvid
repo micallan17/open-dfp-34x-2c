@@ -80,7 +80,7 @@ stick_vlan() {
 	awk -F'|' -v vid="$1" 'NR > 2 {
 		gsub(/[ \t]/, "", $2)
 		gsub(/[ \t]/, "", $3)
-		if ($2 == vid && $3 == "sfp")
+		if ($2 == vid && $3 == "eth0")
 			found = 1
 	} END { exit !found }' "$ROOT/proc/net/vlan/config" 2>/dev/null
 }
@@ -88,21 +88,21 @@ stick_vlan() {
 # The rules of a PVID of the stick's own taken away: the trap first, so that
 # no trapped frame meets the bridge without its tag.
 rules_off() {
-	onu-nl filter del sfp pref "$PVID_TRAP" 2>/dev/null
-	onu-nl filter del sfp pref "$PVID_PUSH" 2>/dev/null
-	onu-nl filter del sfp pref "$PVID_PRIO" 2>/dev/null
-	onu-nl filter del sfp egress pref "$PVID_POP" 2>/dev/null
+	onu-nl filter del eth0 pref "$PVID_TRAP" 2>/dev/null
+	onu-nl filter del eth0 pref "$PVID_PUSH" 2>/dev/null
+	onu-nl filter del eth0 pref "$PVID_PRIO" 2>/dev/null
+	onu-nl filter del eth0 egress pref "$PVID_POP" 2>/dev/null
 	return 0
 }
 
 # The rules of the PVID $1 of the stick's own: the software's first, then
 # the switch's trap.
 rules_on() {
-	onu-nl clsact add sfp &&
-		onu-nl filter add sfp pref "$PVID_PUSH" untagged sw push "$1" &&
-		onu-nl filter add sfp pref "$PVID_PRIO" vlan 0 sw modify "$1" &&
-		onu-nl filter add sfp egress pref "$PVID_POP" vlan "$1" sw pop &&
-		onu-nl filter add sfp pref "$PVID_TRAP" untagged hw trap
+	onu-nl clsact add eth0 &&
+		onu-nl filter add eth0 pref "$PVID_PUSH" untagged sw push "$1" &&
+		onu-nl filter add eth0 pref "$PVID_PRIO" vlan 0 sw modify "$1" &&
+		onu-nl filter add eth0 egress pref "$PVID_POP" vlan "$1" sw pop &&
+		onu-nl filter add eth0 pref "$PVID_TRAP" untagged hw trap
 }
 
 # The PVID $1 in force: recorded for omcid, and the rules of the stick's own

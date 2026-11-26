@@ -230,7 +230,7 @@ out:
 
 int prov_port_counters(struct prov_buf *out)
 {
-	static const char *const ports[] = { "sfp", "pon", NULL };
+	static const char *const ports[] = { "eth0", "pon", NULL };
 	int fd = socket(AF_INET, SOCK_DGRAM, 0);
 	unsigned int i;
 

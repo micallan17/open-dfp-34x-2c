@@ -672,7 +672,7 @@ static void flowtable(struct batch *bt, const struct fw_spec *s)
 	mnl_attr_put_u32(nlh, NFTA_FLOWTABLE_HOOK_NUM, htonl(NF_NETDEV_INGRESS));
 	mnl_attr_put_u32(nlh, NFTA_FLOWTABLE_HOOK_PRIORITY, htonl(0));
 	devs = mnl_attr_nest_start(nlh, NFTA_FLOWTABLE_HOOK_DEVS);
-	mnl_attr_put_strz(nlh, NFTA_DEVICE_NAME, "sfp");
+	mnl_attr_put_strz(nlh, NFTA_DEVICE_NAME, "eth0");
 	for (int i = 0; i < s->nwans; i++)
 		mnl_attr_put_strz(nlh, NFTA_DEVICE_NAME, s->wan[i]);
 	mnl_attr_nest_end(nlh, devs);

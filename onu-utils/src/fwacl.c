@@ -854,7 +854,7 @@ int acl_entry_format(const struct acl_entry *e, bool hw, char *buf, size_t cap)
 	int len = 0;
 
 	len = put(buf, cap, len, "tc filter add dev %s ingress pref %u protocol %s flower%s%s",
-		  e->port == ACL_SFP ? "sfp" : "pon", e->pref, e->pppoe ? "ppp_ses" : "ip",
+		  e->port == ACL_SFP ? "eth0" : "pon", e->pref, e->pppoe ? "ppp_ses" : "ip",
 		  hw ? " skip_sw" : "", e->pppoe ? " ppp_proto ip" : "");
 	if (e->smac)
 		len = put(buf, cap, len, " src_mac %02x:%02x:%02x:%02x:%02x:%02x", e->mac[0],

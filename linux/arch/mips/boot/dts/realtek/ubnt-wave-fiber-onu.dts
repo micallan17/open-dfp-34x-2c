@@ -198,6 +198,7 @@
 
 	ports {
 		port@0 {
+			label = "eth0";
 			phy-handle = <&phy5>;
 			phy-mode = "2500base-x";
 			/delete-node/ fixed-link;

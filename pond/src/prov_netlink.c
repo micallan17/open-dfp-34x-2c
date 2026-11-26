@@ -2382,7 +2382,7 @@ int prov_gem_ports(struct prov_buf *out)
 
 int prov_tc_rules(struct prov_buf *out)
 {
-	static const char *const ports[] = { "sfp", "pon", NULL };
+	static const char *const ports[] = { "eth0", "pon", NULL };
 	unsigned int i;
 
 	pv_open(out, '{');

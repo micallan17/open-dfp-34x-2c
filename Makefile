@@ -9,7 +9,7 @@
 
 .DEFAULT_GOAL := image
 
-.PHONY: image image-check ram-image linux omcid sdk legal-info docs check ramboot flash \
+.PHONY: image image-check ram-image linux omcid onu-utils pond sdk legal-info docs check ramboot flash \
         buildroot clean distclean help
 
 # The kernel is built out of tree, for MIPS. A Debian host needs the package
@@ -195,6 +195,16 @@ omcid:
 	@test -d "$(IMAGE_OUT)/target" || { echo 'open-dfp-34x-2c: run "make image" first' >&2; exit 1; }
 	$(BR2_ENV) $(TOOLCHAIN_ENV) rm -rf "$(IMAGE_OUT)/build/omcid-local" && make -C "$(IMAGE_OUT)" omcid
 	ls -l "$(IMAGE_OUT)/target/usr/sbin/omcid"
+
+onu-utils:
+	@test -d "$(IMAGE_OUT)/target" || { echo 'open-dfp-34x-2c: run "make image" first' >&2; exit 1; }
+	$(BR2_ENV) $(TOOLCHAIN_ENV) rm -rf "$(IMAGE_OUT)/build/onu-utils-local" && make -C "$(IMAGE_OUT)" onu-utils
+	ls -l "$(IMAGE_OUT)/target/usr/sbin/onu-apply"
+
+pond:
+	@test -d "$(IMAGE_OUT)/target" || { echo 'open-dfp-34x-2c: run "make image" first' >&2; exit 1; }
+	$(BR2_ENV) $(TOOLCHAIN_ENV) rm -rf "$(IMAGE_OUT)/build/pond-local" && make -C "$(IMAGE_OUT)" pond
+	ls -l "$(IMAGE_OUT)/target/usr/sbin/pond"
 
 # The cross toolchain of configs/toolchain_defconfig, with static and shared
 # libraries, packed by the build system as a tarball that can be unpacked

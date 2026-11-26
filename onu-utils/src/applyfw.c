@@ -538,7 +538,7 @@ void guard_fw(void)
 	for (size_t i = 0; i < lines.n; i++)
 		if (starts(lines.v[i], "DATA_ADDRESS=")) {
 			if (lines.v[i][13])
-				buf_printf(&b, "data sfp %s\n", addr_only(lines.v[i] + 13, host));
+				buf_printf(&b, "data eth0 %s\n", addr_only(lines.v[i] + 13, host));
 			break;
 		}
 	if (cs)

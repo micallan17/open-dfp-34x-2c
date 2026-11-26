@@ -466,7 +466,7 @@ static int acl_file(const char *path, const char *status)
 
 	if (rc)
 		return rc;
-	ifindex[ACL_SFP] = (int)if_nametoindex("sfp");
+	ifindex[ACL_SFP] = (int)if_nametoindex("eth0");
 	ifindex[ACL_PON] = (int)if_nametoindex("pon");
 	if (!ifindex[ACL_SFP] || !ifindex[ACL_PON]) {
 		fputs("onu-fw: no interface sfp or pon for the ACL\n", stderr);
@@ -534,7 +534,7 @@ static int acl_show(const char *path)
 
 static int acl_clear(void)
 {
-	int ifindex[2] = { (int)if_nametoindex("sfp"), (int)if_nametoindex("pon") };
+	int ifindex[2] = { (int)if_nametoindex("eth0"), (int)if_nametoindex("pon") };
 	struct mnl_socket *nl;
 
 	if (!ifindex[ACL_SFP] && !ifindex[ACL_PON])

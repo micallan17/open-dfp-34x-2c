@@ -58,9 +58,9 @@ static void lans_net(void)
 	for (int i = 0; i < c; i++) {
 		lan_if(l[i], ifn);
 		buf_puts(&b, "config device\n");
-		if (strcmp(ifn, "sfp"))
+		if (strcmp(ifn, "eth0"))
 			buf_printf(&b,
-				   "\toption type '8021q'\n\toption ifname 'sfp'\n\toption vid '%s'\n",
+				   "\toption type '8021q'\n\toption ifname 'eth0'\n\toption vid '%s'\n",
 				   lan_setting(l[i], "VLAN"));
 		buf_printf(&b, "\toption name '%s'\n\toption rpfilter 'strict'\n", ifn);
 		buf_puts(&b, "\toption ipv6 '0'\n\n");
@@ -239,7 +239,7 @@ static void links_net(const struct words *links)
 	}
 	for (size_t i = 0; i < links->n; i++) {
 		const char *lan = links->v[i];
-		int v6 = !strcmp(lan, "sfp");
+		int v6 = !strcmp(lan, "eth0");
 
 		for (int n = 0; n < cs; n++) {
 			char dv[VAL], lk[VAL];
@@ -248,9 +248,9 @@ static void links_net(const struct words *links)
 				v6 = 1;
 		}
 		buf_puts(&b, "config device\n");
-		if (strcmp(lan, "sfp"))
+		if (strcmp(lan, "eth0"))
 			buf_printf(&b,
-				   "\toption type '8021q'\n\toption ifname 'sfp'\n\toption vid '%s'\n",
+				   "\toption type '8021q'\n\toption ifname 'eth0'\n\toption vid '%s'\n",
 				   starts(lan, "lan") ? lan + 3 : lan);
 		buf_printf(&b, "\toption name '%s'\n\toption rpfilter 'strict'\n", lan);
 		buf_printf(&b, "\toption ipv6 '%d'\n\n", v6);

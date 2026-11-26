@@ -94,12 +94,12 @@ address_ok() {
 # dropped. So the VLAN stays between the host side and the stick: the network
 # behind the PON never sees it and never reaches it.
 rules_add() {
-	onu-nl filter add sfp pref "$2" vlan "$1" hw trap &&
+	onu-nl filter add eth0 pref "$2" vlan "$1" hw trap &&
 		onu-nl filter add pon pref "$2" vlan "$1" hw drop
 }
 
 rules_del() {
-	onu-nl filter del sfp pref "$1" 2>/dev/null
+	onu-nl filter del eth0 pref "$1" 2>/dev/null
 	onu-nl filter del pon pref "$1" 2>/dev/null
 	return 0
 }
@@ -119,7 +119,7 @@ vlan_in_use() {
 	awk -F'|' -v vid="$1" 'NR > 2 {
 		gsub(/[ \t]/, "", $2)
 		gsub(/[ \t]/, "", $3)
-		if ($2 == vid && $3 == "sfp")
+		if ($2 == vid && $3 == "eth0")
 			found = 1
 	} END { exit !found }' "$ROOT/proc/net/vlan/config" 2>/dev/null
 }
@@ -134,7 +134,7 @@ vlan_of_settings() {
 # A management VLAN as a device of netifd: the VLAN $2 on sfp, named $1, with
 # IPv6, which an interface made after the boot has only when given it.
 dev_conf() {
-	printf "config device\n\toption type '8021q'\n\toption ifname 'sfp'\n"
+	printf "config device\n\toption type '8021q'\n\toption ifname 'eth0'\n"
 	printf "\toption vid '%s'\n\toption name '%s'\n\toption ipv6 '1'\n\n" "$2" "$1"
 }
 
@@ -205,7 +205,7 @@ net_apply() {
 		iface_conf "$(field NAME "$STATE")" "$(field IFACE "$STATE")" "$(field ADDRESS "$STATE")"
 		gateway_conf "$(field NAME "$STATE")" "$(field PREF "$STATE")" \
 			"$(field GATEWAY "$STATE")" "$(field ADDRESS "$STATE")" main
-		[ -z "$data" ] || iface_conf data sfp "$data"
+		[ -z "$data" ] || iface_conf data eth0 "$data"
 		if [ -r "$PENDING" ]; then
 			[ "$(field IFACE "$PENDING")" = "$(field IFACE "$STATE")" ] ||
 				dev_conf "$(field IFACE "$PENDING")" "$(field VLAN "$PENDING")"
@@ -234,7 +234,7 @@ start() {
 	rm -f "$PENDING"
 	# The pair's rules, whatever an earlier start of this script left.
 	rules_del "$PREF_A"
-	if ! { onu-nl clsact add sfp && onu-nl clsact add pon && rules_add "$1" "$PREF_A"; }; then
+	if ! { onu-nl clsact add eth0 && onu-nl clsact add pon && rules_add "$1" "$PREF_A"; }; then
 		log "frames of VLAN $1 can go out to the PON or come in from it"
 	fi
 	net_apply
