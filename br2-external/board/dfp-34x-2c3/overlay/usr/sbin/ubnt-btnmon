@@ -41,14 +41,14 @@ while true; do
     if [ "$val" = "0" ]; then
         ticks=$((ticks + 1))
 
-        # At exactly 5 seconds (25 * 0.2s): visual alert that reset threshold is reached
-        if [ "$ticks" -eq 25 ]; then
+        # At exactly 5 seconds (20 * 0.2s): visual alert that reset threshold is reached
+        if [ "$ticks" -eq 20 ]; then
             echo "ubnt-btnmon: [RESET BUTTON] Hold threshold (4s) reached! Factory reset armed." >/dev/console
             logger -t ubnt-btnmon "Hold threshold (4s) reached! Factory reset armed."
         fi
 
         # While held past 4 seconds, alternate LEDs to show armed state
-        if [ "$ticks" -ge 25 ]; then
+        if [ "$ticks" -ge 20 ]; then
             if [ $((ticks % 2)) -eq 0 ]; then
                 set_all_leds 1
             else
@@ -57,7 +57,7 @@ while true; do
         fi
     else
         # Button released
-        if [ "$ticks" -ge 25 ]; then
+        if [ "$ticks" -ge 20 ]; then
             echo "ubnt-btnmon: [RESET BUTTON] Long press detected ($((ticks * 200)) ms) -> Restoring factory defaults!" >/dev/console
             logger -t ubnt-btnmon "Factory reset triggered via reset button"
             
