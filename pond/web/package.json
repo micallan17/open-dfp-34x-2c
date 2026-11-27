@@ -2,7 +2,7 @@
   "name": "pond-web",
   "private": true,
   "version": "0.0.0",
-  "description": "The stick's control panel: a static single-page app that pond serves",
+  "description": "Ubiquiti Wave Fiber ONU control panel: a static single-page app that pond serves",
   "license": "GPL-2.0-only",
   "type": "module",
   "scripts": {

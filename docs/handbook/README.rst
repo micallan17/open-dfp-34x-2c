@@ -8,7 +8,9 @@ docs/handbook
 The device maker's handbook: what the stick is, how this system runs on it,
 and how to build it, put it on a stick and update it.
 
-The stick and the system
+The hardware and the system
+    ``board/ubiquiti/wave-fiber-onu/readme.rst``
+        The Ubiquiti Wave Fiber ONU (UF-Wave-ONU) desktop unit and its interfaces.
     ``board.rst``
         The DFP-34X-2C3 board and its interfaces.
     ``system.rst``
