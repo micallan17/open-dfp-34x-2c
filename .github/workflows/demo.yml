@@ -10,11 +10,6 @@
 name: demo
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - pond/web/**
-      - .github/workflows/demo.yml
   workflow_dispatch:
 
 permissions:
