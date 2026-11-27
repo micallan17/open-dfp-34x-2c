@@ -10,7 +10,7 @@ Please report any suspected vulnerabilities or weaknesses privately before discl
 
 ## How to Report
 
-* **Through GitHub (Recommended):** Use this repository's [**Security tab $\rightarrow$ Report a vulnerability**](https://github.com/micallan17/open-wave-fiber-onu-fw/security/advisories/new) to open a private advisory.
+* **Through GitHub (Recommended):** Use this repository's [**Security tab → Report a vulnerability**](https://github.com/micallan17/open-wave-fiber-onu-fw/security/advisories/new) to open a private advisory.
 * **Upstream Issues:** If a finding is within the upstream core BuchOS daemons (`omcid`, `timed`, `onu-act`, upstream `pond`) and not specific to the Wave Fiber ONU port, it should also be reported to Paweł Phan (`szop.hektar_1w@icloud.com`) at [saquili/open-dfp-34x-2c](https://github.com/saquili/open-dfp-34x-2c/security).
 
 When submitting a report, please include:

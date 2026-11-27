@@ -42,14 +42,14 @@ This project is a dedicated hardware port of **[open-dfp-34x-2c (BuchOS)](https:
 * **Optical Signal Level Monitoring (`ubnt-ledmon`):**
   * Reads real-time optical receive power (dBm) from the hardware DDM registers.
   * Dynamically controls the 3 signal LEDs based on measured signal strength:
-    * **3 White LEDs:** Signal $\ge -19\text{ dBm}$ (Excellent)
-    * **2 White LEDs:** $-19\text{ dBm} > \text{Signal} \ge -24\text{ dBm}$ (Good)
-    * **1 White LED:** $-24\text{ dBm} > \text{Signal} \ge -28\text{ dBm}$ (Fair)
-    * **Red Blinking / Solid:** Loss of Signal (LOS) or signal out of specification ($< -28\text{ dBm}$ or $> -8\text{ dBm}$).
+    * **3 White LEDs:** Signal ≥ -19 dBm (Excellent)
+    * **2 White LEDs:** -19 dBm > Signal ≥ -24 dBm (Good)
+    * **1 White LED:** -24 dBm > Signal ≥ -28 dBm (Fair)
+    * **Red Blinking / Solid:** Loss of Signal (LOS) or signal out of specification (< -28 dBm or > -8 dBm).
 * **Hardware Reset Button Monitor (`ubnt-btnmon`):**
   * **Short Press (0.4s – 4.0s):** Performs a graceful reboot.
-  * **Long Press ($\ge 4.0\text{s}$):** Front LEDs strobe to indicate arming; releasing triggers a complete factory default reset.
-* **Web UI Factory Reset:** One-click *"Restore factory settings"* button with root password confirmation in **System $\rightarrow$ Device**.
+  * **Long Press (≥ 4.0s):** Front LEDs strobe to indicate arming; releasing triggers a complete factory default reset.
+* **Web UI Factory Reset:** One-click *"Restore factory settings"* button with root password confirmation in **System → Device**.
 * **Browser Time Sync:** Built-in session persistence (`auth_shift_sessions`) so clicking *"Sync with browser"* never logs you out.
 * **Safe Default Authentication:** Automatically ignores old Ubiquiti factory crypt hashes, cleanly defaulting to `root` / `admin`, and permits SSH password logins out of the box.
 * **Failsafe Dual-Bank Updates:** Uses `onu-update` with Monocypher Ed25519 digital signatures. Factory calibration partitions (`hw`, `sec`, and `boot`) are permanently write-protected.
@@ -122,7 +122,7 @@ The 16 MiB SPI NOR flash is divided into protected dual system banks and persist
 ## Upgrades & Updates
 
 ### Web UI
-1. Navigate to **System $\rightarrow$ Software**.
+1. Navigate to **System → Software**.
 2. Select the signed firmware update file (`update-signed.bin`).
 3. Click **Upgrade**. The system verifies the digital signature, writes to the standby bank, and reboots cleanly.
 
