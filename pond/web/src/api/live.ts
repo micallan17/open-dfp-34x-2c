@@ -91,7 +91,7 @@ function reading(live: Live, t: number): Reading | null {
     busy: k ? k.user + k.nice + k.system + k.irq + k.softirq + k.steal : null,
     idle: k ? k.idle + k.iowait : null,
     gems,
-    rxUw: live.optics?.rx_power_uw ?? null,
+    rxUw: (live.onu?.alarms?.includes("lof") || live.onu?.alarms?.includes("los") || (String(live.onu?.state).toLowerCase() === "o1" && (live.onu?.alarms?.length ?? 0) > 0)) ? null : (live.optics?.rx_power_uw ?? null),
     mem: live.memory?.total_kb ? 1 - live.memory.available_kb / live.memory.total_kb : null,
     die: live.thermal?.die_c ?? null,
     bip: live.onu?.counters.bip_errors ?? 0,

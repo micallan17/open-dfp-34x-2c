@@ -63,9 +63,17 @@ const STATE_TONE: Record<string, Tone> = {
 export function fibre(live: Live | undefined): FibreView {
   const onu = live?.onu ?? null;
   const optics = live?.optics ?? null;
-  const rxDbm = dbm(optics?.rx_power_uw);
+  const alarms = onu?.alarms ?? [];
   const state = onu ? String(onu.state).toLowerCase() : "noPon";
   const known = state in STATE_TONE;
+
+  /* Optical signal is dark/lost when framing/signal alarms (LOF, LOS) are present or in unlinked state */
+  const hasLoss = alarms.includes("lof") || alarms.includes("los") || alarms.includes("lcdg") ||
+                  (state === "o1" && alarms.length > 0) || state === "noPon";
+
+  const rxDbm = hasLoss ? null : dbm(optics?.rx_power_uw);
+  const txDbm = (hasLoss || (state !== "o3" && state !== "o4" && state !== "o5")) ? null : dbm(optics?.tx_power_uw);
+
   return {
     present: onu !== null,
     state,
@@ -73,10 +81,10 @@ export function fibre(live: Live | undefined): FibreView {
     tone: onu ? (STATE_TONE[state] ?? "warn") : "bad",
     connected: state === "o5",
     onuId: state === "o5" && onu ? onu.onu_id : null,
-    alarms: onu?.alarms ?? [],
+    alarms,
     rxDbm,
-    txDbm: dbm(optics?.tx_power_uw),
-    quality: lightQuality(rxDbm),
+    txDbm,
+    quality: hasLoss ? "none" : lightQuality(rxDbm),
     temperature: optics?.temperature_c ?? null,
   };
 }
