@@ -573,11 +573,11 @@ hash_secret() {
 # to have the default back (ADR 0009), take nothing.
 first_password() {
 	secret=$(ponid admin_password 2>/dev/null) || return 0
+	case $secret in
+	'$'* | *[[:cntrl:]]*) return 0 ;;
+	esac
 	[ -n "$secret" ] && [ "$secret" != admin ] && [ ${#secret} -le 128 ] ||
 		return 0
-	case $secret in
-	*[[:cntrl:]]*) return 0 ;;
-	esac
 	hash=$(hash_secret "$secret")
 	unset secret
 	[ -n "$hash" ] && auth "$hash" || return 0

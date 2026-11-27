@@ -204,7 +204,7 @@ ssh)
 	# (onu-config ssh-keys only), which it says in $RUN/dropbear/keys-only.
 	nopw=
 	case $(cat "$RUN/onu-auth" 2>/dev/null) in
-	'' | '!') nopw=-s ;;
+	'!') nopw=-s ;;
 	esac
 	[ -e "$RUN/dropbear/keys-only" ] && nopw=-s
 	# The public keys root logs in with are those of
