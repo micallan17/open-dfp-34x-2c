@@ -70,7 +70,7 @@ uptime_s() {
 
 current() {
 	p=$(field PVID "$STATE")
-	valid "$p" && echo "$p" || echo 1
+	valid "$p" && echo "$p" || echo 4094
 }
 
 # Whether VLAN $1 is the stick's own on the host link: management's, or a
@@ -191,10 +191,10 @@ set_now() {
 
 apply() {
 	pvid=$(field SFP_PVID "$SYSTEM")
-	[ -n "$pvid" ] || pvid=1
+	[ -n "$pvid" ] || pvid=4094
 	valid "$pvid" || {
-		log "the store's PVID is not one: $pvid; 1 instead"
-		pvid=1
+		log "the store's PVID is not one: $pvid; 4094 instead"
+		pvid=4094
 	}
 	use "$pvid"
 }

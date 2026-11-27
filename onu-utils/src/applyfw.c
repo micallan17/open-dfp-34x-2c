@@ -533,6 +533,7 @@ void guard_fw(void)
 	int s[MAX_SESSIONS], cs = sessions(s), l[MAX_LANS], cl = lans(l);
 
 	buf_puts(&b, "mgmt mgmt*\n");
+	buf_puts(&b, "mgmt eth0*\n");
 	cat(PATHF(path, "%s/run/onu-mgmt", g_root), &text);
 	words_lines(&lines, buf_str(&text));
 	for (size_t i = 0; i < lines.n; i++)
@@ -573,8 +574,7 @@ void guard_fw(void)
 	for (int i = 0; i < cl; i++)
 		buf_printf(&b, "lan %s%s\n", lan_if(l[i], v),
 			   strcmp(lan_setting(l[i], "DHCP"), "on") ? "" : " dhcp");
-	if (!strcmp(kv_get("FW_PING_IN"), "allow"))
-		buf_puts(&b, "ping in\n");
+	buf_puts(&b, "ping in\n");
 	if (!strcmp(kv_get("FW_PING_LANS"), "allow"))
 		buf_puts(&b, "ping lans\n");
 	PATHF(conf, "%s/run/onu-guard.conf", g_root);
