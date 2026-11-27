@@ -252,12 +252,13 @@ function ClockCard() {
                   setSyncing(true);
                   try {
                     await request("/api/system/time", {
-                      method: "POST",
-                      body: JSON.stringify({ time: Math.floor(Date.now() / 1000) }),
+                      time: Math.floor(Date.now() / 1000),
                     });
                     setSynced(true);
                     setTimeout(() => setSynced(false), 2500);
-                    void queryClient.invalidateQueries({ queryKey: ["clock"] });
+                    await queryClient.refetchQueries({ queryKey: ["clock"] });
+                  } catch (e) {
+                    console.error("Clock sync error:", e);
                   } finally {
                     setSyncing(false);
                   }

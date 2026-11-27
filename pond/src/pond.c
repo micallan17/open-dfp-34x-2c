@@ -668,13 +668,15 @@ static void api_set_time(struct mg_connection *c, struct mg_http_message *hm)
 	double timestamp = 0;
 	char arg[32];
 	char out[64];
+	char reply[64];
 	const char *names[] = { "time" };
 	const char *values[] = { arg };
 
-	if (mjson_get_number(hm->body.ptr, hm->body.len, "$.time", &timestamp) && timestamp > 1577836800.0) {
+	if (mg_json_get_num(hm->body, "$.time", &timestamp) && timestamp > 1577836800.0) {
 		snprintf(arg, sizeof(arg), "@%llu", (unsigned long long) timestamp);
 		if (bus_act("date_set", names, values, 1, NULL, out, sizeof(out)) == 0) {
-			reply_json(c, 200, "{\"ok\":true,\"time\":%llu}", (unsigned long long) timestamp);
+			snprintf(reply, sizeof(reply), "{\"ok\":true,\"time\":%llu}", (unsigned long long) timestamp);
+			reply_json(c, 200, reply);
 			return;
 		}
 		reply_err(c, 500, "failed", "could not set date");

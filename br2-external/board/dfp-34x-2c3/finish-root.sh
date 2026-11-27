@@ -22,13 +22,17 @@ set -eu
 etc=$1/etc
 
 if [ -L "$etc/shadow" ]; then
-	echo "finish-root.sh: $etc/shadow is a link already; the copy was finished before" >&2
-	exit 1
+	# If already a symlink, ensure shadow.image exists
+	if [ ! -f "$etc/shadow.image" ]; then
+		touch "$etc/shadow.image"
+		chmod 600 "$etc/shadow.image"
+	fi
+else
+	[ -f "$etc/shadow" ] || { echo "finish-root.sh: no $etc/shadow" >&2; exit 1; }
+	mv "$etc/shadow" "$etc/shadow.image"
+	chmod 600 "$etc/shadow.image"
+	ln -s ../run/shadow "$etc/shadow"
 fi
-[ -f "$etc/shadow" ] || { echo "finish-root.sh: no $etc/shadow" >&2; exit 1; }
-mv "$etc/shadow" "$etc/shadow.image"
-chmod 600 "$etc/shadow.image"
-ln -s ../run/shadow "$etc/shadow"
 
 # Ensure ACL permissions for ubusd
 if [ -d "$1/usr/share/acl.d" ]; then
