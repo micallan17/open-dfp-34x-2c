@@ -61,8 +61,8 @@ const WIDE: Layout = {
   box: {
     olt: { x: 18, y: 38, w: 126, h: 88 },
     ponmac: { x: 204, y: 38, w: 168, h: 88 },
-    switch: { x: 422, y: 38, w: 172, h: 42 },
-    cpu: { x: 422, y: 84, w: 172, h: 42 },
+    switch: { x: 405, y: 38, w: 206, h: 42 },
+    cpu: { x: 405, y: 84, w: 206, h: 42 },
     sfp: { x: 644, y: 38, w: 168, h: 88 },
     host: { x: 872, y: 38, w: 170, h: 88 },
   },
