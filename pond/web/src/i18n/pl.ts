@@ -1269,6 +1269,7 @@ export const pl: Dictionary = {
     systemLetter: "System {letter}",
     tagRunning: "działa teraz",
     tagDefault: "uruchamia się przy starcie",
+    tagStandby: "w gotowości",
     tagOnce: "uruchomi się raz przy następnym starcie",
     tagTrial: "na próbę",
     tagFailed: "ostatnia próba nieudana",

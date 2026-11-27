@@ -1279,6 +1279,7 @@ export const en = {
     systemLetter: "System {letter}",
     tagRunning: "running now",
     tagDefault: "starts by default",
+    tagStandby: "standby",
     tagOnce: "starts once at the next start",
     tagTrial: "on trial",
     tagFailed: "last trial failed",

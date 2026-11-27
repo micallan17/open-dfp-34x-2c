@@ -39,7 +39,7 @@ import { useConfirm } from "../../components/Confirm";
 import { SaveState } from "../../components/Field";
 import { Page } from "../../components/Page";
 import { QueryNote, QueryState } from "../../components/Read";
-import { Badge, Card, Cell, Detail, Facts, Meter, Row, Table } from "../../components/ui";
+import { Badge, Card, Cell, Detail, Dot, Facts, Meter, Row, Table } from "../../components/ui";
 import { type Key, useI18n } from "../../i18n";
 import {
   type BankTag,
@@ -173,6 +173,13 @@ function Systems() {
                             {t(TAG[tag][0])}
                           </Badge>
                         ))}
+                      </span>
+                    ) : b.usable ? (
+                      <span className="flex flex-wrap gap-1">
+                        <span className="badge badge-soft badge-sm gap-1.5 font-medium text-base-content badge-ghost">
+                          <Dot tone="neutral" />
+                          {t("system.tagStandby")}
+                        </span>
                       </span>
                     ) : (
                       "–"
