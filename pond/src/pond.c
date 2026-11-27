@@ -661,6 +661,28 @@ static void api_token(struct mg_connection *c)
 }
 
 /* Restart the stick a moment after the reply has gone. */
+
+/* Set the system clock from a client-provided timestamp. */
+static void api_set_time(struct mg_connection *c, struct mg_http_message *hm)
+{
+	double timestamp = 0;
+	char arg[32];
+	char out[64];
+	const char *names[] = { "time" };
+	const char *values[] = { arg };
+
+	if (mjson_get_number(hm->body.ptr, hm->body.len, "$.time", &timestamp) && timestamp > 1577836800.0) {
+		snprintf(arg, sizeof(arg), "@%llu", (unsigned long long) timestamp);
+		if (bus_act("date_set", names, values, 1, NULL, out, sizeof(out)) == 0) {
+			reply_json(c, 200, "{\"ok\":true,\"time\":%llu}", (unsigned long long) timestamp);
+			return;
+		}
+		reply_err(c, 500, "failed", "could not set date");
+	} else {
+		reply_err(c, 400, "bad timestamp", "give a unix timestamp in seconds");
+	}
+}
+
 static void api_restart(struct mg_connection *c)
 {
 	g_restart_at = time(NULL) + 1;
@@ -1038,6 +1060,11 @@ static void handler(struct mg_connection *c, int ev, void *ev_data)
 			api_restart(c);
 		else
 			reply_err(c, 405, "use POST", "restart with a POST");
+	} else if (mg_match(hm->uri, mg_str("/api/system/time"), NULL)) {
+		if (post)
+			api_set_time(c, hm);
+		else
+			reply_err(c, 405, "use POST", "set time with a POST");
 	} else if (mg_match(hm->uri, mg_str("/api/identity/olt-login"), NULL)) {
 		if (post)
 			api_olt_login(c, hm);

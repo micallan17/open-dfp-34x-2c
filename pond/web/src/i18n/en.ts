@@ -1212,6 +1212,8 @@ export const en = {
       "The ONU signed its certificate itself, so the browser warns on the first visit. Compare the fingerprint of the address you opened with the one the browser shows, or with the one the ONU prints on its console at boot.",
     clock: "Clock",
     clockTime: "The ONU's time",
+    clockSyncBrowser: "Sync with browser",
+    clockSynced: "Time synced!",
     clockState: "State",
     clockSource: "Source",
     clockOffset: "Offset from the source",

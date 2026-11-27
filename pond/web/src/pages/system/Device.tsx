@@ -11,7 +11,8 @@
  */
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Download, RotateCw, Trash2 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Check, Clock as ClockIcon, Download, RotateCw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { request } from "../../api/client";
@@ -219,6 +220,9 @@ function DeviceCard() {
 function ClockCard() {
   const { t, lang } = useI18n();
   const clock = useClock();
+  const queryClient = useQueryClient();
+  const [syncing, setSyncing] = useState(false);
+  const [synced, setSynced] = useState(false);
   const c = clock.data;
   const when = (s: number) =>
     new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(s * 1000);
@@ -235,7 +239,35 @@ function ClockCard() {
       <QueryNote reads={clock} />
       <Facts
         rows={[
-          [t("system.clockTime"), when(c.now_s)],
+          [
+            t("system.clockTime"),
+            <span key="time" className="flex items-center gap-3">
+              <span>{when(c.now_s)}</span>
+              <button
+                type="button"
+                className={`btn btn-xs ${synced ? "btn-success" : "btn-outline"} gap-1`}
+                disabled={syncing}
+                title={t("system.clockSyncBrowser")}
+                onClick={async () => {
+                  setSyncing(true);
+                  try {
+                    await request("/api/system/time", {
+                      method: "POST",
+                      body: JSON.stringify({ time: Math.floor(Date.now() / 1000) }),
+                    });
+                    setSynced(true);
+                    setTimeout(() => setSynced(false), 2500);
+                    void queryClient.invalidateQueries({ queryKey: ["clock"] });
+                  } finally {
+                    setSyncing(false);
+                  }
+                }}
+              >
+                {synced ? <Check className="size-3 text-success-content" /> : <ClockIcon className="size-3" />}
+                {synced ? t("system.clockSynced") : t("system.clockSyncBrowser")}
+              </button>
+            </span>,
+          ],
           [
             t("system.clockState"),
             <Badge key="state" tone={tone}>

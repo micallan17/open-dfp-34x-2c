@@ -882,9 +882,9 @@ function tick() {
   const up = phase > 0 ? 9e6 + Math.random() * 2e6 : 1e6 * Math.random();
   const add = (bits: number) => Math.round((bits * dt) / 8);
   counters.pon.rx_octets += add(down);
-  counters.sfp.tx_octets += add(down);
+  if (counters.sfp) counters.sfp.tx_octets += add(down);
   counters.pon.tx_octets += add(up);
-  counters.sfp.rx_octets += add(up);
+  if (counters.sfp) counters.sfp.rx_octets += add(up);
   cpu.rx_packets += Math.round(3 * dt);
   cpu.tx_packets += Math.round(2 * dt);
   /* The processor: about 6 % busy idle, more while the traffic runs. */

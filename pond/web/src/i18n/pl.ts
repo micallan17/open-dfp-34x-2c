@@ -1203,6 +1203,8 @@ export const pl: Dictionary = {
       "Wkładka sama podpisała swój certyfikat, więc przeglądarka ostrzega przy pierwszym wejściu. Porównaj odcisk adresu, pod którym otwarto panel, z tym, który pokazuje przeglądarka, albo z tym, który wkładka wypisuje na konsoli przy starcie.",
     clock: "Zegar",
     clockTime: "Czas wkładki",
+    clockSyncBrowser: "Synchronizuj z przeglądarką",
+    clockSynced: "Czas zsynchronizowany!",
     clockState: "Stan",
     clockSource: "Źródło",
     clockOffset: "Odchyłka od źródła",

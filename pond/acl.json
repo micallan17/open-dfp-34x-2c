@@ -16,7 +16,7 @@
 			"ssh_state", "ssh_host_key_new", "ssh_key_add", "ssh_key_remove",
 			"ssh_keys_only", "tls_key_new", "tls_own_store", "tls_own_remove",
 			"token_new", "token_off",
-			"restart"
+			"restart", "date_set"
 		] },
 		"omcid": { "methods": [ "status", "mib", "frames", "rules", "login", "phone", "phone_secrets", "iptv", "tv_test" ] },
 		"network.interface.*": { "methods": [ "status" ] },
