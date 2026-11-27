@@ -65,7 +65,7 @@ epoch=${SOURCE_DATE_EPOCH:?"SOURCE_DATE_EPOCH is not set; the defconfig has to a
 mksquashfs=${MKSQUASHFS:-${HOST_DIR:?"HOST_DIR is not set; Buildroot sets it"}/bin/mksquashfs}
 
 python=${PYTHON:-python3}
-board=odi,dfp-34x-2c3
+board=ubnt,wave-fiber-onu
 
 bench=${OPEN_DFP_34X_2C_LOCAL_OVERLAY:-}
 
