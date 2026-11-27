@@ -360,6 +360,9 @@ export function gems(live: Live | undefined): GemView[] {
 }
 
 export function port(live: Live | undefined, name: string): Port | undefined {
+  if (name === "sfp") {
+    return live?.ports?.find((p) => p.name === "sfp" || p.name === "eth0");
+  }
   return live?.ports?.find((p) => p.name === name);
 }
 

@@ -543,7 +543,7 @@ function PvidCard() {
           <thead>
             <tr>
               <th>VLAN</th>
-              <th>SFP</th>
+              <th>LAN</th>
               <th>PON</th>
               <th>{t("sfp.vlansStick")}</th>
               <th>{t("sfp.vlansWhat")}</th>

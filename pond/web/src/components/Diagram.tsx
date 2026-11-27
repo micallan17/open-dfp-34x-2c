@@ -15,11 +15,11 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   Cpu,
   Globe,
-  Server as HostIcon,
-  type LucideIcon,
   Network,
   Radio,
+  Router as RouterIcon,
   ServerCog,
+  type LucideIcon,
 } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import type { Rates } from "../api/live";
@@ -56,17 +56,17 @@ interface Layout {
 }
 
 const WIDE: Layout = {
-  width: 1100,
-  height: 290,
+  width: 1060,
+  height: 156,
   box: {
-    host: { x: 8, y: 40, w: 150, h: 88 },
-    sfp: { x: 278, y: 40, w: 150, h: 88 },
-    switch: { x: 488, y: 40, w: 150, h: 88 },
-    cpu: { x: 488, y: 196, w: 150, h: 88 },
-    ponmac: { x: 698, y: 40, w: 180, h: 88 },
-    olt: { x: 958, y: 40, w: 134, h: 88 },
+    olt: { x: 18, y: 38, w: 126, h: 88 },
+    ponmac: { x: 204, y: 38, w: 168, h: 88 },
+    switch: { x: 422, y: 38, w: 172, h: 42 },
+    cpu: { x: 422, y: 84, w: 172, h: 42 },
+    sfp: { x: 644, y: 38, w: 168, h: 88 },
+    host: { x: 872, y: 38, w: 170, h: 88 },
   },
-  gems: { x: 698, y: 172, cols: 3, w: 124, h: 54, gap: 8 },
+  gems: { x: 204, y: 156, cols: 3, w: 130, h: 54, gap: 8 },
 };
 
 const TALL: Layout = {
@@ -134,6 +134,7 @@ function Node({
   tone,
   onOpen,
   tip,
+  portAccent,
 }: {
   box: Box;
   icon: LucideIcon;
@@ -142,7 +143,9 @@ function Node({
   tone: Tone;
   onOpen: () => void;
   tip: string;
+  portAccent?: "pon" | "lan";
 }) {
+  const compact = box.h <= 56;
   return (
     // biome-ignore lint/a11y/useSemanticElements: an SVG group cannot be a <button>
     <g
@@ -159,25 +162,65 @@ function Node({
         y={box.y}
         width={box.w}
         height={box.h}
-        rx={12}
+        rx={compact ? 8 : 12}
         fill="var(--color-base-100)"
         stroke={TONE_COLOR[tone]}
         strokeWidth={tone === "neutral" ? 1 : 2}
       />
-      <Icon x={box.x + 12} y={box.y + 12} width={20} height={20} className="text-primary" />
-      <text x={box.x + 40} y={box.y + 28} className="fill-current text-[15px] font-semibold">
+      {portAccent === "pon" && (
+        <rect
+          x={box.x}
+          y={box.y + box.h / 2 - 18}
+          width={4}
+          height={36}
+          rx={2}
+          fill="#10b981"
+        />
+      )}
+      {portAccent === "lan" && (
+        <rect
+          x={box.x + box.w - 4}
+          y={box.y + box.h / 2 - 18}
+          width={4}
+          height={36}
+          rx={2}
+          fill="#3b82f6"
+        />
+      )}
+      <Icon
+        x={box.x + (compact ? 10 : 12)}
+        y={box.y + (compact ? 11 : 12)}
+        width={compact ? 18 : 20}
+        height={compact ? 18 : 20}
+        className="text-primary"
+      />
+      <text
+        x={box.x + (compact ? 34 : 40)}
+        y={box.y + (compact ? 22 : 28)}
+        className={`fill-current font-semibold ${compact ? "text-[13px]" : "text-[15px]"}`}
+      >
         {title}
       </text>
-      {lines.map((l, i) => (
+      {compact ? (
         <text
-          key={l}
-          x={box.x + 12}
-          y={box.y + box.h - 16 - (lines.length - 1 - i) * 18}
-          className={`tabular fill-current text-[13px] ${i === 0 ? "opacity-80" : "opacity-70"}`}
+          x={box.x + 34}
+          y={box.y + 35}
+          className="tabular fill-current text-[11px] opacity-75"
         >
-          {l}
+          {lines.join(" · ")}
         </text>
-      ))}
+      ) : (
+        lines.map((l, i) => (
+          <text
+            key={l}
+            x={box.x + 12}
+            y={box.y + box.h - 16 - (lines.length - 1 - i) * 18}
+            className={`tabular fill-current text-[13px] ${i === 0 ? "opacity-80" : "opacity-70"}`}
+          >
+            {l}
+          </text>
+        ))
+      )}
     </g>
   );
 }
@@ -185,10 +228,12 @@ function Node({
 function Edge({
   from,
   to,
-  bps,
+  bps = 0,
   dashed,
   color = "var(--color-base-content)",
   opacity = 0.35,
+  animated = false,
+  reverse = false,
 }: {
   from: Pt;
   to: Pt;
@@ -196,19 +241,45 @@ function Edge({
   dashed?: boolean;
   color?: string;
   opacity?: number;
+  animated?: boolean;
+  reverse?: boolean;
 }) {
+  const isMoving = animated || bps > 1000;
   return (
-    <line
-      x1={from.x}
-      y1={from.y}
-      x2={to.x}
-      y2={to.y}
-      stroke={color}
-      strokeOpacity={opacity}
-      strokeWidth={width(bps)}
-      strokeLinecap="round"
-      strokeDasharray={dashed ? "6 6" : undefined}
-    />
+    <g>
+      <line
+        x1={from.x}
+        y1={from.y}
+        x2={to.x}
+        y2={to.y}
+        stroke={color}
+        strokeOpacity={opacity}
+        strokeWidth={width(bps)}
+        strokeLinecap="round"
+        strokeDasharray={dashed ? "6 6" : undefined}
+      />
+      {isMoving && (
+        <line
+          x1={from.x}
+          y1={from.y}
+          x2={to.x}
+          y2={to.y}
+          stroke={color}
+          strokeOpacity={0.85}
+          strokeWidth={Math.max(2.5, width(bps))}
+          strokeLinecap="round"
+          strokeDasharray="6 12"
+        >
+          <animate
+            attributeName="stroke-dashoffset"
+            from={reverse ? "0" : "36"}
+            to={reverse ? "36" : "0"}
+            dur={bps > 1e6 ? "0.8s" : bps > 0 ? "1.4s" : "2.2s"}
+            repeatCount="indefinite"
+          />
+        </line>
+      )}
+    </g>
   );
 }
 
@@ -349,18 +420,42 @@ export function Diagram({ live, rate }: { live: Live | undefined; rate: Rates | 
   const top = (x: Box) => ({ x: x.x + x.w / 2, y: x.y });
   const bottom = (x: Box) => ({ x: x.x + x.w / 2, y: x.y + x.h });
 
-  const hostSfp: Seg = tall ? [top(b.host), bottom(b.sfp)] : [right(b.host), left(b.sfp)];
-  const sfpSwitch: Seg = tall ? [top(b.sfp), bottom(b.switch)] : [right(b.sfp), left(b.switch)];
+  const hostSfp: Seg = tall
+    ? [top(b.host), bottom(b.sfp)]
+    : [
+        { x: b.sfp.x + b.sfp.w, y: b.sfp.y + b.sfp.h / 2 },
+        { x: b.host.x, y: b.host.y + b.host.h / 2 },
+      ];
+  const sfpSwitch: Seg = tall
+    ? [top(b.sfp), bottom(b.switch)]
+    : [
+        { x: b.switch.x + b.switch.w, y: b.switch.y + b.switch.h / 2 },
+        { x: b.sfp.x, y: b.switch.y + b.switch.h / 2 },
+      ];
   const switchPon: Seg = tall
     ? [top(b.switch), bottom(b.ponmac)]
-    : [right(b.switch), left(b.ponmac)];
-  const ponOlt: Seg = tall ? [top(b.ponmac), bottom(b.olt)] : [right(b.ponmac), left(b.olt)];
-  const switchCpu: Seg = tall ? [right(b.switch), left(b.cpu)] : [bottom(b.switch), top(b.cpu)];
+    : [
+        { x: b.ponmac.x + b.ponmac.w, y: b.switch.y + b.switch.h / 2 },
+        { x: b.switch.x, y: b.switch.y + b.switch.h / 2 },
+      ];
+  const ponOlt: Seg = tall
+    ? [top(b.ponmac), bottom(b.olt)]
+    : [
+        { x: b.olt.x + b.olt.w, y: b.olt.y + b.olt.h / 2 },
+        { x: b.ponmac.x, y: b.ponmac.y + b.ponmac.h / 2 },
+      ];
+  const switchCpu: Seg = tall
+    ? [right(b.switch), left(b.cpu)]
+    : [
+        { x: b.switch.x + b.switch.w / 2, y: b.switch.y + b.switch.h },
+        { x: b.cpu.x + b.cpu.w / 2, y: b.cpu.y },
+      ];
 
   const mid = ([a, z]: Seg) => ({ x: (a.x + z.x) / 2, y: (a.y + z.y) / 2 });
   const fibreMid = mid(ponOlt);
   const linkMid = mid(hostSfp);
   const lane = laneMode(live);
+  const lanSpeedText = linkSpeed(link.speedMbit, lang) ?? lane ?? (link.up ? "2.5GbE" : "–");
   const cpuLines = [
     t("diagram.cpuLimit"),
     [
@@ -388,17 +483,96 @@ export function Diagram({ live, rate }: { live: Live | undefined; rate: Rates | 
         role="group"
         aria-label={t("diagram.title")}
       >
-        <Edge from={hostSfp[0]} to={hostSfp[1]} bps={(rate?.lanDown ?? 0) + (rate?.lanUp ?? 0)} />
-        <Edge
-          from={sfpSwitch[0]}
-          to={sfpSwitch[1]}
-          bps={(rate?.lanDown ?? 0) + (rate?.lanUp ?? 0)}
-        />
-        <Edge
-          from={switchPon[0]}
-          to={switchPon[1]}
-          bps={(rate?.wanDown ?? 0) + (rate?.wanUp ?? 0)}
-        />
+        {tall ? (
+          <g className="pointer-events-none">
+            <rect
+              x={8}
+              y={156}
+              width={344}
+              height={426}
+              rx={16}
+              fill="var(--color-base-200)"
+              fillOpacity={0.2}
+              stroke="var(--color-primary)"
+              strokeOpacity={0.3}
+              strokeWidth={1.5}
+              strokeDasharray="6 4"
+            />
+            <text
+              x={22}
+              y={174}
+              className="fill-primary text-[10px] font-bold tracking-widest uppercase opacity-90"
+            >
+              Ubiquiti Wave Fiber ONU
+            </text>
+          </g>
+        ) : (
+          <g>
+            <rect
+              x={192}
+              y={10}
+              width={632}
+              height={128}
+              rx={16}
+              fill="var(--color-base-200)"
+              fillOpacity={0.25}
+              stroke="var(--color-primary)"
+              strokeOpacity={0.35}
+              strokeWidth={1.5}
+              strokeDasharray="6 4"
+            />
+            <text
+              x={210}
+              y={26}
+              className="fill-primary text-[11px] font-bold tracking-widest uppercase opacity-90"
+            >
+              UBIQUITI WAVE FIBER ONU
+            </text>
+            {/* Physical 3-LED status indicators matching the Wave Fiber ONU */}
+            <g className="select-none">
+              <circle
+                cx={614}
+                cy={22}
+                r={3.5}
+                fill={link.up ? "var(--color-success)" : "var(--color-base-content)"}
+                opacity={link.up ? 1 : 0.25}
+              />
+              {link.up && (
+                <circle
+                  cx={614}
+                  cy={22}
+                  r={5.5}
+                  fill="none"
+                  stroke="var(--color-success)"
+                  strokeWidth={1}
+                  opacity={0.6}
+                >
+                  <animate attributeName="r" values="3.5;7;3.5" dur="1.6s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.8;0;0.8" dur="1.6s" repeatCount="indefinite" />
+                </circle>
+              )}
+              <text x={624} y={25} className="fill-current text-[10px] font-mono tracking-wider opacity-70">
+                &lt;••&gt; LAN
+              </text>
+
+              <circle
+                cx={688}
+                cy={22}
+                r={3.5}
+                fill={TONE_COLOR[LIGHT_TONE[f.quality]]}
+              />
+              <text x={698} y={25} className="fill-current text-[10px] font-mono tracking-wider opacity-70">
+                ≡ PON
+              </text>
+
+              <circle cx={756} cy={22} r={3.5} fill="var(--color-success)" />
+              <text x={766} y={25} className="fill-current text-[10px] font-mono tracking-wider opacity-70">
+                ⏻ PWR
+              </text>
+            </g>
+          </g>
+        )}
+
         <Edge
           from={ponOlt[0]}
           to={ponOlt[1]}
@@ -406,11 +580,45 @@ export function Diagram({ live, rate }: { live: Live | undefined; rate: Rates | 
           dashed
           color={TONE_COLOR[LIGHT_TONE[f.quality]]}
           opacity={0.9}
+          animated={f.quality !== "none"}
+          reverse={(rate?.wanUp ?? 0) > (rate?.wanDown ?? 0)}
         />
-        <Edge from={switchCpu[0]} to={switchCpu[1]} bps={(rate?.cpuFrames ?? 0) * 12_000} />
+        <Edge
+          from={switchPon[0]}
+          to={switchPon[1]}
+          bps={(rate?.wanDown ?? 0) + (rate?.wanUp ?? 0)}
+          animated={((rate?.wanDown ?? 0) + (rate?.wanUp ?? 0)) > 0}
+          reverse={(rate?.wanUp ?? 0) > (rate?.wanDown ?? 0)}
+        />
+        <Edge
+          from={switchCpu[0]}
+          to={switchCpu[1]}
+          bps={(rate?.cpuFrames ?? 0) * 12_000}
+          animated={(rate?.cpuFrames ?? 0) > 0}
+        />
+        <Edge
+          from={sfpSwitch[0]}
+          to={sfpSwitch[1]}
+          bps={(rate?.lanDown ?? 0) + (rate?.lanUp ?? 0)}
+          animated={link.up}
+          reverse={(rate?.lanUp ?? 0) > (rate?.lanDown ?? 0)}
+        />
+        <Edge
+          from={hostSfp[0]}
+          to={hostSfp[1]}
+          bps={(rate?.lanDown ?? 0) + (rate?.lanUp ?? 0)}
+          animated={link.up}
+          reverse={(rate?.lanUp ?? 0) > (rate?.lanDown ?? 0)}
+        />
 
         {tall ? (
           <>
+            <Label
+              x={fibreMid.x + 14}
+              y={fibreMid.y - 12}
+              anchor="start"
+              lines={[dbmText(f.rxDbm, lang), down(rate?.wanDown), up(rate?.wanUp)]}
+            />
             <Label
               x={linkMid.x + 14}
               y={linkMid.y - 12}
@@ -421,15 +629,15 @@ export function Diagram({ live, rate }: { live: Live | undefined; rate: Rates | 
                 up(rate?.lanUp),
               ]}
             />
-            <Label
-              x={fibreMid.x + 14}
-              y={fibreMid.y - 12}
-              anchor="start"
-              lines={[dbmText(f.rxDbm, lang), down(rate?.wanDown), up(rate?.wanUp)]}
-            />
           </>
         ) : (
           <>
+            <Label x={fibreMid.x} y={fibreMid.y - 14} lines={[dbmText(f.rxDbm, lang)]} />
+            <Label
+              x={fibreMid.x}
+              y={fibreMid.y + 24}
+              lines={[down(rate?.wanDown), up(rate?.wanUp)]}
+            />
             <Label
               x={linkMid.x}
               y={linkMid.y - 14}
@@ -440,56 +648,17 @@ export function Diagram({ live, rate }: { live: Live | undefined; rate: Rates | 
               y={linkMid.y + 24}
               lines={[down(rate?.lanDown), up(rate?.lanUp)]}
             />
-            <Label x={fibreMid.x} y={fibreMid.y - 14} lines={[dbmText(f.rxDbm, lang)]} />
-            <Label
-              x={fibreMid.x}
-              y={fibreMid.y + 24}
-              lines={[down(rate?.wanDown), up(rate?.wanUp)]}
-            />
           </>
         )}
 
         <Node
-          box={b.host}
-          icon={HostIcon}
-          title={t("diagram.host")}
-          lines={[
-            s.up && s.address
-              ? s.address
-              : link.up
-                ? t("diagram.hostLinked")
-                : t("overview.noLink"),
-          ]}
-          tone={link.up ? "good" : "bad"}
-          onOpen={go("/switch/sfp")}
-          tip={t("diagram.hostTip")}
-        />
-        <Node
-          box={b.sfp}
-          icon={Network}
-          title={t("diagram.sfp")}
-          lines={[lane ?? "–", link.up ? t("sfp.up") : t("overview.noLink")]}
-          tone={link.up ? "good" : "bad"}
-          onOpen={go("/switch/sfp")}
-          tip={t("diagram.sfpTip")}
-        />
-        <Node
-          box={b.switch}
-          icon={ServerCog}
-          title={t("diagram.switch")}
-          lines={["RTL9602C"]}
-          tone="neutral"
-          onOpen={go("/switch/vlans")}
-          tip={t("diagram.switchTip")}
-        />
-        <Node
-          box={b.cpu}
-          icon={Cpu}
-          title={t("diagram.cpu")}
-          lines={cpuLines}
-          tone="neutral"
-          onOpen={go("/system")}
-          tip={t("diagram.cpuTip")}
+          box={b.olt}
+          icon={Globe}
+          title={tall ? t("diagram.olt") : "OLT"}
+          lines={[t(`light.${f.quality}`)]}
+          tone={LIGHT_TONE[f.quality]}
+          onOpen={go("/switch/fibre")}
+          tip={t("diagram.olt")}
         />
         <Node
           box={b.ponmac}
@@ -504,15 +673,50 @@ export function Diagram({ live, rate }: { live: Live | undefined; rate: Rates | 
           tone={f.tone}
           onOpen={go("/switch/fibre")}
           tip={t("diagram.ponmacTip")}
+          portAccent="pon"
         />
         <Node
-          box={b.olt}
-          icon={Globe}
-          title={tall ? t("diagram.olt") : "OLT"}
-          lines={[t(`light.${f.quality}`)]}
-          tone={LIGHT_TONE[f.quality]}
-          onOpen={go("/switch/fibre")}
-          tip={t("diagram.olt")}
+          box={b.switch}
+          icon={ServerCog}
+          title={t("diagram.switch")}
+          lines={["RTL9601D"]}
+          tone="neutral"
+          onOpen={go("/switch/vlans")}
+          tip={t("diagram.switchTip")}
+        />
+        <Node
+          box={b.cpu}
+          icon={Cpu}
+          title={t("diagram.cpu")}
+          lines={cpuLines}
+          tone="neutral"
+          onOpen={go("/system")}
+          tip={t("diagram.cpuTip")}
+        />
+        <Node
+          box={b.sfp}
+          icon={Network}
+          title={t("diagram.sfp")}
+          lines={[lanSpeedText, link.up ? t("sfp.up") : t("overview.noLink")]}
+          tone={link.up ? "good" : "bad"}
+          onOpen={go("/switch/sfp")}
+          tip={t("diagram.sfpTip")}
+          portAccent="lan"
+        />
+        <Node
+          box={b.host}
+          icon={RouterIcon}
+          title={t("diagram.host")}
+          lines={[
+            s.up && s.address
+              ? s.address
+              : link.up
+                ? t("diagram.hostLinked")
+                : t("overview.noLink"),
+          ]}
+          tone={link.up ? "good" : "bad"}
+          onOpen={go("/switch/sfp")}
+          tip={t("diagram.hostTip")}
         />
 
         {channels.length > 0 && (
@@ -521,7 +725,7 @@ export function Diagram({ live, rate }: { live: Live | undefined; rate: Rates | 
               d={
                 tall
                   ? `M ${L.gems.x} ${bracketY} H ${gemsRight}`
-                  : `M ${bottom(b.ponmac).x} ${b.ponmac.y + b.ponmac.h} V ${bracketY} M ${L.gems.x} ${bracketY} H ${gemsRight}`
+                  : `M ${b.ponmac.x + b.ponmac.w / 2} ${b.ponmac.y + b.ponmac.h} V ${bracketY} M ${L.gems.x} ${bracketY} H ${gemsRight}`
               }
               fill="none"
               stroke="var(--color-base-content)"

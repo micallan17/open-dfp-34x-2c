@@ -110,7 +110,7 @@ export interface Live {
   model: string;
   kernel: string;
   ports: Port[];
-  port_counters: { sfp: PortCounters; pon: PortCounters };
+  port_counters: { sfp?: PortCounters; eth0?: PortCounters; pon: PortCounters };
   gem_ports: GemPort[];
   gem_counters: Record<string, GemCounters>;
   onu: Onu | null;

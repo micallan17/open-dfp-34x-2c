@@ -74,7 +74,8 @@ const listeners = new Set<() => void>();
 
 function reading(live: Live, t: number): Reading | null {
   const pc = live.port_counters;
-  if (!pc?.pon || !pc?.sfp) return null;
+  const lan = pc?.sfp ?? pc?.eth0;
+  if (!pc?.pon || !lan) return null;
   const cpu = live.ports?.find((p) => p.name === "cpu")?.cpu_path;
   const k = live.cpu?.ticks;
   const gems: Reading["gems"] = {};
@@ -84,8 +85,8 @@ function reading(live: Live, t: number): Reading | null {
     t,
     ponRx: pc.pon.rx_octets,
     ponTx: pc.pon.tx_octets,
-    sfpRx: pc.sfp.rx_octets,
-    sfpTx: pc.sfp.tx_octets,
+    sfpRx: lan.rx_octets,
+    sfpTx: lan.tx_octets,
     cpu: cpu ? cpu.rx_packets + cpu.tx_packets : 0,
     busy: k ? k.user + k.nice + k.system + k.irq + k.softirq + k.steal : null,
     idle: k ? k.idle + k.iowait : null,
