@@ -9,3 +9,4 @@ __pycache__/
 local_overlay/
 pond/web/node_modules
 pond/web/dist/
+*.pem
