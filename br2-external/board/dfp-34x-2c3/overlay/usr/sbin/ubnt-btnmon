@@ -65,8 +65,10 @@ while true; do
             strobe_leds
             
             # Remove custom configuration to restore defaults
+            mount -o remount,rw /config 2>/dev/null
             rm -f /config/open-dfp-34x-2c.conf /config/custom.sh
             sync
+            mount -o remount,ro /config 2>/dev/null
             
             reboot -f
             exit 0
