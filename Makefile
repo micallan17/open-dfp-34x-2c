@@ -59,10 +59,13 @@ TOOLCHAIN_ENV = tc= && \
 	  echo 'open-dfp-34x-2c: TOOLCHAIN is release or source' >&2; exit 1; \
 	fi && export OPEN_DFP_34X_2C_TOOLCHAIN="$$tc" &&
 
+BOARD                 ?= ubnt_wave_fiber_onu
+BOARD_DEFCONFIG       ?= $(BOARD)_defconfig
+
 # The board's defconfig in IMAGE_OUT, with the toolchain of a release merged over
 # it when TOOLCHAIN_ENV found one.
 IMAGE_CONFIG = make -C "$$br" O="$(IMAGE_OUT)" BR2_EXTERNAL="$(CURDIR)/br2-external" \
-	  odi_dfp_34x_2c3_defconfig && \
+	  $(BOARD_DEFCONFIG) && \
 	used=$${tc:-source} && \
 	if [ -f "$(IMAGE_OUT)/.toolchain" ] && [ "$$(cat "$(IMAGE_OUT)/.toolchain")" != "$$used" ]; then \
 	  echo "open-dfp-34x-2c: $(IMAGE_OUT) was built with the toolchain $$(cat "$(IMAGE_OUT)/.toolchain"), not $$used: make clean, or name another IMAGE_OUT" >&2; \
