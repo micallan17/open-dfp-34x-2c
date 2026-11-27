@@ -96,6 +96,9 @@ int auth_change_begin(const char *current, const char *next, const char *keep,
 /** Whether @id is an open session; a hit counts as activity. */
 bool auth_session(const char *id, time_t now);
 
+/** Shift session timestamps by delta (e.g. after manual clock sync) */
+void auth_shift_sessions(time_t delta);
+
 void auth_sign_out(const char *id);
 
 /**

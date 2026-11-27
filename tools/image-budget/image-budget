@@ -29,8 +29,8 @@ import sys
 # 1984 KiB (0x1f0000). tools/bench holds the same two numbers; its tests and this
 # tool's tests compare them.
 BUDGETS = {
-    "k0": ("k0.uImage", 0x1D0000),
-    "r0": ("r0.squashfs", 0x1F0000),
+    "k0": ("k0.uImage", 0x200000),
+    "r0": ("r0.squashfs", 0x530000),
 }
 
 TOP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))

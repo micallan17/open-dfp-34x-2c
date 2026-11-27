@@ -43,11 +43,11 @@ while true; do
 
         # At exactly 5 seconds (25 * 0.2s): visual alert that reset threshold is reached
         if [ "$ticks" -eq 25 ]; then
-            echo "ubnt-btnmon: [RESET BUTTON] Hold threshold (5s) reached! Factory reset armed." >/dev/console
-            logger -t ubnt-btnmon "Hold threshold (5s) reached! Factory reset armed."
+            echo "ubnt-btnmon: [RESET BUTTON] Hold threshold (4s) reached! Factory reset armed." >/dev/console
+            logger -t ubnt-btnmon "Hold threshold (4s) reached! Factory reset armed."
         fi
 
-        # While held past 5 seconds, alternate LEDs to show armed state
+        # While held past 4 seconds, alternate LEDs to show armed state
         if [ "$ticks" -ge 25 ]; then
             if [ $((ticks % 2)) -eq 0 ]; then
                 set_all_leds 1

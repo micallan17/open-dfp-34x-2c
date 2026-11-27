@@ -1249,6 +1249,12 @@ export const en = {
     report: "Download a diagnostic report",
     maintenance: "Maintenance",
     restarting: "The ONU is restarting. This page reconnects by itself.",
+    factoryReset: "Restore factory settings",
+    factoryResetConfirm:
+      "All saved settings, custom scripts, and credentials will be removed. The ONU will reboot and return to factory defaults (default IP: 192.168.1.1, password: admin).",
+    factoryResetAction: "Restore factory settings",
+    factoryResetHint: "Erase configuration and restore factory defaults.",
+    factoryResetting: "The ONU is restoring factory defaults and restarting. This page reconnects by itself.",
     partBoot: "Boot loader",
     partEnv: "Boot loader settings",
     partConfig: "Your settings",

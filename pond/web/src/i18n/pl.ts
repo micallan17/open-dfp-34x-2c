@@ -1239,6 +1239,12 @@ export const pl: Dictionary = {
     report: "Pobierz raport diagnostyczny",
     maintenance: "Konserwacja",
     restarting: "Wkładka uruchamia się ponownie. Strona połączy się sama.",
+    factoryReset: "Przywróć ustawienia fabryczne",
+    factoryResetConfirm:
+      "Wszystkie zapisane ustawienia, własne skrypty i hasła zostaną usunięte. Wkładka uruchomi się ponownie z ustawieniami fabrycznymi (domyślny IP: 192.168.1.1, hasło: admin).",
+    factoryResetAction: "Przywróć ustawienia fabryczne",
+    factoryResetHint: "Usuń konfigurację i przywróć stan fabryczny.",
+    factoryResetting: "Wkładka przywraca ustawienia fabryczne i uruchamia się ponownie. Strona połączy się sama.",
     partBoot: "Program rozruchowy",
     partEnv: "Ustawienia programu rozruchowego",
     partConfig: "Twoje ustawienia",

@@ -673,8 +673,11 @@ static void api_set_time(struct mg_connection *c, struct mg_http_message *hm)
 	const char *values[] = { arg };
 
 	if (mg_json_get_num(hm->body, "$.time", &timestamp) && timestamp > 1577836800.0) {
+		time_t old_now = time(NULL);
+		time_t new_now = (time_t)timestamp;
 		snprintf(arg, sizeof(arg), "@%llu", (unsigned long long) timestamp);
 		if (bus_act("date_set", names, values, 1, NULL, out, sizeof(out)) == 0) {
+			auth_shift_sessions(new_now - old_now);
 			snprintf(reply, sizeof(reply), "{\"ok\":true,\"time\":%llu}", (unsigned long long) timestamp);
 			reply_json(c, 200, reply);
 			return;
@@ -683,6 +686,25 @@ static void api_set_time(struct mg_connection *c, struct mg_http_message *hm)
 	} else {
 		reply_err(c, 400, "bad timestamp", "give a unix timestamp in seconds");
 	}
+}
+
+static void api_factory_reset(struct mg_connection *c, struct mg_http_message *hm)
+{
+	char pw[AUTH_SECRET_MAX + 1];
+	char out[64];
+	const char *names[] = { "password" };
+	const char *values[] = { pw };
+
+	if (!firmware_confirmed(c, hm, pw, sizeof(pw)))
+		return;
+
+	if (bus_act("factory_reset", names, values, 1, NULL, out, sizeof(out)) < 0) {
+		explicit_bzero(pw, sizeof(pw));
+		reply_err(c, 500, "failed", "could not trigger factory reset");
+		return;
+	}
+	explicit_bzero(pw, sizeof(pw));
+	reply_json(c, 200, "{\"ok\":true}");
 }
 
 static void api_restart(struct mg_connection *c)
@@ -1062,6 +1084,11 @@ static void handler(struct mg_connection *c, int ev, void *ev_data)
 			api_restart(c);
 		else
 			reply_err(c, 405, "use POST", "restart with a POST");
+	} else if (mg_match(hm->uri, mg_str("/api/system/factory-reset"), NULL)) {
+		if (post)
+			api_factory_reset(c, hm);
+		else
+			reply_err(c, 405, "use POST", "factory reset with a POST");
 	} else if (mg_match(hm->uri, mg_str("/api/system/time"), NULL)) {
 		if (post)
 			api_set_time(c, hm);

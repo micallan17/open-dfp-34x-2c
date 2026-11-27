@@ -383,6 +383,17 @@ export function restartOptions(qc: QueryClient) {
 
 export const useRestart = () => useMutation(restartOptions(useQueryClient()));
 
+export function factoryResetOptions(qc: QueryClient) {
+  return mutationOptions({
+    mutationKey: ["system", "factory-reset"],
+    mutationFn: ({ secret }: { secret: string }) =>
+      request<{ ok: boolean }>("/api/system/factory-reset", "", passwordHeader(secret)),
+    onSuccess: () => void refresh(qc, "restart"),
+  });
+}
+
+export const useFactoryReset = () => useMutation(factoryResetOptions(useQueryClient()));
+
 /* The banks: read often while an upload runs, rarely otherwise. */
 export const firmwareQuery = queryOptions({
   queryKey: ["firmware"],

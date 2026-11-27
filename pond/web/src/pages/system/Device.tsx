@@ -12,7 +12,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Clock as ClockIcon, Download, RotateCw, Trash2 } from "lucide-react";
+import { Check, Clock as ClockIcon, Download, RotateCcw, RotateCw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { request } from "../../api/client";
@@ -23,6 +23,7 @@ import {
   useHostnameChange,
   useProductChange,
   useRestart,
+  useFactoryReset,
 } from "../../api/config";
 import { schema } from "../../api/gen/pond";
 import { useLive } from "../../api/live";
@@ -441,6 +442,7 @@ function CrashCard() {
 function Maintenance() {
   const { t } = useI18n();
   const restart = useRestart();
+  const factoryReset = useFactoryReset();
   const confirm = useConfirm();
   const [busy, setBusy] = useState(false);
   /* Why the last report could not be made, or null. */
@@ -482,7 +484,7 @@ function Maintenance() {
         <button
           type="button"
           className="btn btn-sm btn-error btn-outline w-fit"
-          disabled={restart.isPending || restart.isSuccess}
+          disabled={restart.isPending || restart.isSuccess || factoryReset.isPending || factoryReset.isSuccess}
           onClick={() =>
             confirm.open({
               title: t("system.restart"),
@@ -498,6 +500,28 @@ function Maintenance() {
           {t("system.restart")}
         </button>
         {restart.isSuccess && <SaveState state="ok" message={t("system.restarting")} />}
+      </div>
+      <div className="grid gap-1">
+        <button
+          type="button"
+          className="btn btn-sm btn-error w-fit"
+          disabled={restart.isPending || restart.isSuccess || factoryReset.isPending || factoryReset.isSuccess}
+          onClick={() =>
+            confirm.open({
+              title: t("system.factoryReset"),
+              body: t("system.factoryResetConfirm"),
+              action: t("system.factoryResetAction"),
+              danger: true,
+              rootPassword: true,
+              run: (secret) => factoryReset.mutateAsync({ secret }),
+            })
+          }
+        >
+          <RotateCcw className="size-4" />
+          {t("system.factoryReset")}
+        </button>
+        <Hint>{t("system.factoryResetHint")}</Hint>
+        {factoryReset.isSuccess && <SaveState state="ok" message={t("system.factoryResetting")} />}
       </div>
       {confirm.dialog}
     </Card>

@@ -48,6 +48,7 @@
                 "token_new",
                 "token_off",
                 "restart",
+                "factory_reset",
                 "date_set"
             ]
         },

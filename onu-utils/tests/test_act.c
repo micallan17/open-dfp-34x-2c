@@ -151,6 +151,7 @@ static void test_values_in_their_places(void)
 		const char *n = act_methods[i].name;
 
 		CHECK(act_methods[i].needs_password == (!strcmp(n, "password_set") ||
+						  !strcmp(n, "factory_reset") ||
 						  !strcmp(n, "update_write") ||
 						  !strcmp(n, "update_try") ||
 						  !strcmp(n, "update_return") ||

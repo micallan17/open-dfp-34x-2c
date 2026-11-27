@@ -523,6 +523,24 @@ int auth_sign_in(const char *user, const char *secret, const char *from,
 					  op_waited, &w), &w);
 }
 
+void auth_shift_sessions(time_t delta)
+{
+	int i;
+
+	for (i = 0; i < AUTH_SESSIONS; i++) {
+		if (g_sess[i].id[0]) {
+			g_sess[i].created += delta;
+			g_sess[i].seen += delta;
+		}
+	}
+	for (i = 0; i < SOURCES; i++) {
+		if (g_src[i].n)
+			g_src[i].last += delta;
+	}
+	if (g_all.n)
+		g_all.last += delta;
+}
+
 bool auth_session(const char *id, time_t now)
 {
 	int i = slot_of(id, now);
