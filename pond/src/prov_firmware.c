@@ -30,6 +30,11 @@ int fw_run(const char *const *args, const char *password, char *out, size_t cap)
 
 	if (!strcmp(args[0], "status"))
 		return bus_act("update_status", NULL, NULL, 0, NULL, out, cap);
+	if (!strcmp(args[0], "commit")) {
+		const char *const values[] = { password };
+
+		return bus_act("update_commit", &names[1], values, 1, NULL, out, cap);
+	}
 	if (!strcmp(args[0], "try") || !strcmp(args[0], "return")) {
 		const char *const values[] = { args[1], password };
 

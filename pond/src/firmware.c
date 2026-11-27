@@ -522,6 +522,36 @@ bool firmware_return(struct mg_connection *c, struct mg_http_message *hm)
 			     "the stick restarts into the shipped firmware, from now on");
 }
 
+bool firmware_commit(struct mg_connection *c, struct mg_http_message *hm)
+{
+	const char *args[2] = { "commit", NULL };
+	char out[512], pw[AUTH_SECRET_MAX + 1];
+	int rc;
+
+	if (up.running) {
+		reply(c, 409, "busy", "an update is under way");
+		return false;
+	}
+	if (!confirmed(c, hm, pw, sizeof(pw)))
+		return false;
+	rc = fw_run(args, pw, out, sizeof(out));
+	explicit_bzero(pw, sizeof(pw));
+	if (rc == -EACCES) {
+		reply(c, 403, "wrong password", "root's password is needed for this");
+		return false;
+	}
+	if (rc) {
+		char *why = strstr(out, "onu-update: ");
+
+		why = why ? why + strlen("onu-update: ") : out;
+		why[strcspn(why, "\n")] = '\0';
+		reply(c, 409, "not committed", why);
+		return false;
+	}
+	reply(c, 200, "committed", "the running system is committed, from now on");
+	return true;
+}
+
 void firmware_poll(void)
 {
 	if (down.ended && down.out < 0) {

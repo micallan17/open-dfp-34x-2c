@@ -1334,6 +1334,12 @@ export const en = {
     copyFlashHint:
       "A copy of the whole flash, 8 MiB, holds the ONU's registration and its passwords: keep it private. Take one before an update writes over the shipped firmware.",
     copied: "The copy of the flash is saved.",
+    commitButton: "Keep system {letter}",
+    commitTitle: "Keep system {letter} permanently",
+    commitConfirm:
+      "Make system {letter} the default system that starts from now on. The ONU stays on this system across restarts.",
+    commitAction: "Keep system",
+    committed: "System {letter} is now the default system and is kept.",
     notReported: "No report: {reason}",
     trialNow:
       "System {letter} runs on trial and is kept once the ONU is fully up and somebody has signed in from the host's side, as you have.",

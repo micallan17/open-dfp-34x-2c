@@ -68,6 +68,7 @@ void firmware_download(struct mg_connection *c);
 void firmware_backup(struct mg_connection *c, struct mg_http_message *hm);
 bool firmware_try(struct mg_connection *c, struct mg_http_message *hm);
 bool firmware_return(struct mg_connection *c, struct mg_http_message *hm);
+bool firmware_commit(struct mg_connection *c, struct mg_http_message *hm);
 void firmware_poll(void);
 
 /*

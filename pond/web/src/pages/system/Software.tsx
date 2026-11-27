@@ -31,6 +31,7 @@ import {
   uploadFirmware,
   useFirmware,
   useReturnBank,
+  useCommitBank,
   useTryBank,
 } from "../../api/config";
 import type { FirmwareBankSignature } from "../../api/types";
@@ -116,12 +117,13 @@ function Systems() {
   const firmware = useFirmware();
   const tryBank = useTryBank();
   const returnBank = useReturnBank();
+  const commitBank = useCommitBank();
   const confirm = useConfirm();
   const f = firmware.data;
   const other = f ? otherBank(f) : null;
   const shipped = f ? shippedBank(f) : null;
   const back = bankLetter(f?.running ?? 0);
-  const busy = uploading(f) || tryBank.isSuccess || returnBank.isSuccess;
+  const busy = uploading(f) || tryBank.isSuccess || returnBank.isSuccess || commitBank.isPending;
   const head = [
     t("system.system"),
     t("system.version"),
@@ -180,12 +182,35 @@ function Systems() {
               ))}
             </Table>
             <Hint>{t("system.shaHint")}</Hint>
-            {f?.trial != null && (
-              <p className="flex items-start gap-2 text-sm">
-                <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                {t("system.trialNow", { letter: bankLetter(f.trial) })}
-              </p>
-            )}
+            {f?.trial != null && (() => {
+              const trialLetter = bankLetter(f.trial);
+              return (
+                <div className="flex flex-col gap-2">
+                  <p className="flex items-start gap-2 text-sm">
+                    <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+                    {t("system.trialNow", { letter: trialLetter })}
+                  </p>
+                  <div>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary"
+                      disabled={busy}
+                      onClick={() =>
+                        confirm.open({
+                          title: t("system.commitTitle", { letter: trialLetter }),
+                          body: t("system.commitConfirm", { letter: trialLetter }),
+                          action: t("system.commitAction"),
+                          run: (secret) => commitBank.mutateAsync({ secret }),
+                        })
+                      }
+                    >
+                      <Check className="size-4" />
+                      {t("system.commitButton", { letter: trialLetter })}
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
             {f?.failed != null && (
               <p className="text-sm text-error">
                 {t("system.failedNote", { letter: bankLetter(f.failed) })}
@@ -240,6 +265,12 @@ function Systems() {
               />
             )}
             {returnBank.isSuccess && <SaveState state="ok" message={t("system.returning")} />}
+            {commitBank.isSuccess && (
+              <SaveState
+                state="ok"
+                message={t("system.committed", { letter: bankLetter(f?.running ?? 0) })}
+              />
+            )}
           </>
         )}
       </QueryState>

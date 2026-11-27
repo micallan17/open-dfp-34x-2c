@@ -1323,6 +1323,12 @@ export const pl: Dictionary = {
     copyFlashHint:
       "Kopia całego flasha, 8 MiB, zawiera dane rejestracji wkładki i jej hasła: trzymaj ją u siebie. Zrób ją, zanim aktualizacja nadpisze oryginalne firmware.",
     copied: "Kopia flasha zapisana.",
+    commitButton: "Zachowaj system {letter}",
+    commitTitle: "Zachowaj system {letter} na stałe",
+    commitConfirm:
+      "Ustaw system {letter} jako domyślny system uruchamiany od teraz. Wkładka pozostanie na tym systemie po restartach.",
+    commitAction: "Zachowaj system",
+    committed: "System {letter} jest teraz domyślnym systemem i został zachowany.",
     notReported: "Brak raportu: {reason}",
     trialNow:
       "System {letter} działa na próbę i zostanie zachowany, gdy wkładka w pełni wstanie i ktoś zaloguje się od strony hosta, tak jak Ty.",

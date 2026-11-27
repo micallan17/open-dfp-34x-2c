@@ -102,6 +102,8 @@ const struct act_method act_methods[] = {
 	  .fd_out = true, .timeout_s = 600 },
 	{ .name = "update_return", .program = "/usr/sbin/onu-update", .fixed = { "return" },
 	  .params = { { "bank", "01", 1, true } }, .needs_password = true },
+	{ .name = "update_commit", .program = "/usr/sbin/onu-update", .fixed = { "commit" },
+	  .needs_password = true },
 	{ .name = "update_backup", .program = "/usr/sbin/onu-update", .fixed = { "backup" },
 	  .fd_out = true, .needs_password = true, .timeout_s = 600 },
 	{ .name = "ssh_state", .program = "/usr/sbin/onu-config", .fixed = { "ssh", "show" } },

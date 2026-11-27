@@ -22,6 +22,7 @@ import {
   authSessionsOthers,
   firmwareReturn,
   firmwareTry,
+  firmwareCommit,
   getBanks,
   getClock,
   getCrash,
@@ -260,6 +261,7 @@ export const REFRESH = {
   upload: [["firmware"], ["banks"]],
   try: [["firmware"], ["banks"]],
   return: [["firmware"], ["banks"]],
+  commit: [["firmware"], ["banks"]],
   restart: [],
   /* The ssh server's host key, its keys and whether it takes them alone. */
   ssh_host_key: [["ssh"]],
@@ -427,6 +429,19 @@ export function returnOptions(qc: QueryClient) {
 }
 
 export const useReturnBank = () => useMutation(returnOptions(useQueryClient()));
+
+/** Commit the running bank for good: pond marks it as committed without restarting. */
+export function commitOptions(qc: QueryClient) {
+  return mutationOptions({
+    mutationKey: ["firmware", "commit"],
+    mutationFn: ({ secret }: { secret: string }) =>
+      firmwareCommit(withPassword(secret)),
+    onSuccess: () => void refresh(qc, "commit"),
+  });
+}
+
+export const useCommitBank = () => useMutation(commitOptions(useQueryClient()));
+
 
 /*
  * The keys of the stick's two servers, each change with root's password

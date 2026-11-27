@@ -9074,3 +9074,122 @@ export const useFirmwareReturn = <
 > => {
   return useMutation(getFirmwareReturnMutationOptions(options), queryClient);
 };
+
+export const getFirmwareCommitUrl = () => {
+  return `/api/firmware/commit`;
+};
+
+/**
+ * @summary Commit the running system from now on
+ */
+export const firmwareCommit = async (options?: Parameters<typeof pondFetch>[1]): Promise<Ok> => {
+  return pondFetch<Ok>(getFirmwareCommitUrl(), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getFirmwareCommitMutationKey = () => ["firmwareCommit"] as const;
+
+export const getFirmwareCommitMutationOptions = <
+  TError = UnauthorisedResponse | WrongPasswordResponse | TooManyResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<Awaited<ReturnType<typeof firmwareCommit>>, TError, void, TContext>;
+  request?: SecondParameter<typeof pondFetch>;
+}): UseMutationOptions<Awaited<ReturnType<typeof firmwareCommit>>, TError, void, TContext> => {
+  const mutationKey = getFirmwareCommitMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof firmwareCommit>>, void> = () => {
+    return firmwareCommit(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FirmwareCommitMutationResult = NonNullable<Awaited<ReturnType<typeof firmwareCommit>>>;
+
+export type FirmwareCommitMutationError =
+  | UnauthorisedResponse
+  | WrongPasswordResponse
+  | TooManyResponse;
+
+/**
+ * @summary Commit the running system from now on
+ */
+export const useFirmwareCommit = <
+  TError = UnauthorisedResponse | WrongPasswordResponse | TooManyResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof firmwareCommit>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof pondFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<Awaited<ReturnType<typeof firmwareCommit>>, TError, void, TContext> => {
+  return useMutation(getFirmwareCommitMutationOptions(options), queryClient);
+};
+
+export const getSystemTimeUrl = () => {
+  return `/api/system/time`;
+};
+
+/**
+ * @summary Set the system clock from timestamp
+ */
+export const systemTime = async (options?: Parameters<typeof pondFetch>[1]): Promise<Ok> => {
+  return pondFetch<Ok>(getSystemTimeUrl(), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getSystemTimeMutationKey = () => ["systemTime"] as const;
+
+export const getSystemTimeMutationOptions = <
+  TError = UnauthorisedResponse | TooManyResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<Awaited<ReturnType<typeof systemTime>>, TError, void, TContext>;
+  request?: SecondParameter<typeof pondFetch>;
+}): UseMutationOptions<Awaited<ReturnType<typeof systemTime>>, TError, void, TContext> => {
+  const mutationKey = getSystemTimeMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof systemTime>>, void> = () => {
+    return systemTime(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SystemTimeMutationResult = NonNullable<Awaited<ReturnType<typeof systemTime>>>;
+
+export type SystemTimeMutationError = UnauthorisedResponse | TooManyResponse;
+
+/**
+ * @summary Set the system clock from timestamp
+ */
+export const useSystemTime = <TError = UnauthorisedResponse | TooManyResponse, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof systemTime>>, TError, void, TContext>;
+    request?: SecondParameter<typeof pondFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<Awaited<ReturnType<typeof systemTime>>, TError, void, TContext> => {
+  return useMutation(getSystemTimeMutationOptions(options), queryClient);
+};

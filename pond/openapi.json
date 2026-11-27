@@ -5755,6 +5755,76 @@
         },
         "operationId": "firmwareReturn"
       }
+    },
+    "/api/firmware/commit": {
+      "post": {
+        "tags": [
+          "firmware"
+        ],
+        "summary": "Commit the running system from now on",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XPond"
+          },
+          {
+            "$ref": "#/components/parameters/XPondPassword"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorised"
+          },
+          "403": {
+            "$ref": "#/components/responses/WrongPassword"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          }
+        },
+        "operationId": "firmwareCommit"
+      }
+    },
+    "/api/system/time": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Set the system clock from timestamp",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XPond"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorised"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          }
+        },
+        "operationId": "systemTime"
+      }
     }
   },
   "components": {
@@ -6751,7 +6821,7 @@
           },
           "name": {
             "type": "string",
-            "description": "Its name, given by hand (\"Dom\", \"Goście\"); none from a stick of before."
+            "description": "Its name, given by hand (\"Dom\", \"Go\u015bcie\"); none from a stick of before."
           },
           "conn": {
             "type": "string",
