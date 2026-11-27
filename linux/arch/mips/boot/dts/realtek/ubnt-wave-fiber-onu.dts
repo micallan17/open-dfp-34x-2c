@@ -155,13 +155,11 @@
 			partition@80000 {
 				label = "k0";
 				reg = <0x080000 0x200000>;
-				read-only;
 			};
 
 			partition@280000 {
 				label = "r0";
 				reg = <0x280000 0x530000>;
-				read-only;
 			};
 
 			partition@830000 {
