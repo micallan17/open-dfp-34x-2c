@@ -36,6 +36,7 @@ export const pl: Dictionary = {
     resources: "Zasoby",
     software: "Oprogramowanie",
     device: "Urządzenie",
+    about: "O systemie",
     panelAccess: "Panel",
     ssh: "SSH",
     https: "HTTPS",
@@ -1117,6 +1118,8 @@ export const pl: Dictionary = {
     softwareHint:
       "Dwa systemy we flashu, A i B: który działa, który uruchomi się następny, i aktualizacja tego, który nie działa.",
     deviceHint: "Sama wkładka: model, od kiedy działa, jej nazwy, zegar i konserwacja.",
+    aboutHint:
+      "Przegląd projektu, podziękowania dla autorów, repozytorium kodu oraz zastrzeżenia prawne.",
     cpu: "Procesor",
     cpuBusy: "zajęty",
     cpuModel: "Rdzeń",

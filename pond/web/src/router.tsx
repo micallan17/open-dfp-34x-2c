@@ -42,6 +42,7 @@ import { ChangePassword, SignIn } from "./pages/SignIn";
 import { Stats } from "./pages/Stats";
 import { MacPage, RoutesPage, VlansPage } from "./pages/Switch";
 import {
+  AboutPage,
   DevicePage,
   HttpsPage,
   PanelAccessPage,
@@ -169,6 +170,7 @@ const pages = [
   page("/system/resources", ResourcesPage),
   page("/system/software", SoftwarePage),
   page("/system/device", DevicePage),
+  page("/system/about", AboutPage),
   page("/system/panel", PanelAccessPage),
   page("/system/ssh", SshPage),
   page("/system/https", HttpsPage),

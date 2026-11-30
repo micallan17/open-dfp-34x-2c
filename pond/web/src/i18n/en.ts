@@ -35,6 +35,7 @@ export const en = {
     resources: "Resources",
     software: "Software",
     device: "Device",
+    about: "About",
     panelAccess: "Panel",
     ssh: "SSH",
     https: "HTTPS",
@@ -1126,6 +1127,8 @@ export const en = {
       "The two systems of the flash, A and B: which runs, which starts next, and the update of the one that does not run.",
     deviceHint:
       "The ONU itself: its model, since when it runs, its names, its clock and its upkeep.",
+    aboutHint:
+      "Project overview, upstream credits, source repository, and safety disclaimers.",
     cpu: "Processor",
     cpuBusy: "busy",
     cpuModel: "Core",
