@@ -14,4 +14,7 @@ if [ -f "$CALIB_FILE" ]; then
         echo "optics: applying RTL8290C BOSA factory calibration from $VAR_CALIB" > /dev/console
         /usr/sbin/europacli update flash 8290c >/dev/null 2>&1 || /usr/sbin/europacli init flash 8290c >/dev/null 2>&1
     fi
+    if [ -x /usr/sbin/rtkbosa ]; then
+        /usr/sbin/rtkbosa -c "$VAR_CALIB" >/dev/null 2>&1 || true
+    fi
 fi
