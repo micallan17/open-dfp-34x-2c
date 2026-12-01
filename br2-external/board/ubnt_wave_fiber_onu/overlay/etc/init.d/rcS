@@ -5,7 +5,7 @@
 # The boot script of the ODI DFP-34X-2C3 image. procd runs it once, as
 # /etc/rc.d/S10boot, from /etc/inittab: after /sbin/init has mounted the file
 # systems and procd has started ubusd, and before the console's login prompt.
-# It starts the stick's programs as procd's services, in their order
+# It starts the stick's programs as procd's services, in their orde
 # (onu-svc), reads the unit's settings, gives the stick its management
 # addresses, through netifd, starts the data path and prints a line on the
 # console that says the board is ready. Its output goes to procd's log, but
@@ -151,7 +151,7 @@ echo 2 > /sys/class/net/cpu/napi_defer_hard_irqs &&
 	warn "the CPU port takes an interrupt per frame"
 
 # The stick keeps quiet towards the PON: it has no address there, and nothing
-# of its own may leave by it. The PON port and the CPU port carry no IPv6, nor
+# of its own may leave by it. The PON port and the CPU port carry no IPv6, no
 # does any interface made from here on unless it is given IPv6 (the bridge and
 # the GEM interfaces that omcid makes among them), so the stick sends no
 # router solicitation, neighbour discovery or listener report of its own to
@@ -165,7 +165,7 @@ echo 1 >/proc/sys/net/ipv4/conf/all/arp_ignore &&
 	echo 2 >/proc/sys/net/ipv4/conf/all/arp_announce ||
 	warn "ARP answers for every address on every interface"
 # On a link to the router the stick answers ARP for a session's gateway
-# without taking the address (proxy ARP, onu-apply), at once rather than after
+# without taking the address (proxy ARP, onu-apply), at once rather than afte
 # the kernel's random wait of up to 0.8 s. The links netifd makes later take
 # the default.
 echo 0 >/proc/sys/net/ipv4/neigh/default/proxy_delay &&
@@ -208,7 +208,7 @@ mac=$(ponid mac 2>/dev/null) &&
 			warn "$dev keeps the boot loader's MAC address"
 	done
 
-# The setting of the SFP lane its owner kept (onu-lane), if any; the driver
+# The setting of the SFP lane its owner kept (onu-lane), if any; the drive
 # looks for the host's otherwise.
 onu-lane apply || warn "the stored setting of the SFP lane was refused"
 
@@ -219,10 +219,6 @@ onu-lane apply || warn "the stored setting of the SFP lane was refused"
 onu-nl link set lo up
 onu-nl link set cpu up || warn "the switch's conduit does not come up"
 onu-nl link set eth0 up || warn "no interface eth0"
-
-# Setup clsact and untagged hardware trap on eth0
-onu-nl clsact add eth0 2>/dev/null || true
-onu-nl filter add eth0 pref 3 untagged hw trap 2>/dev/null || true
 
 # Lift switch CPU rx pps rate limiter to prevent web UI stalls and packet drops under load
 onu-nl param cpu_rx_pps 0 2>/dev/null || true
@@ -254,23 +250,6 @@ onu-mgmt start "$MGMT_VLAN" "$MGMT_ADDRESS" "$DATA_ADDRESS" "$MGMT_GATEWAY" || {
 # management VLAN's the host's untagged frames reach management.
 onu-pvid apply || warn "the SFP port's PVID is not in force: untagged frames go to the OLT"
 PVID=$(sed -n 's/^PVID=//p' /run/onu-pvid 2>/dev/null)
-# Ensure untagged interface eth0 in onu-mgmt
-cat << 'EOF' > /run/onu-mgmt
-VLAN=4094
-ADDRESS=192.168.1.1/24
-GATEWAY=
-IFACE=eth0
-NAME=mgmt
-PREF=1
-DATA_ADDRESS=
-EOF
-
-cat << 'EOF' > /run/onu-guard.conf
-mgmt mgmt*
-mgmt eth0*
-ping in
-EOF
-onu-fw guard /run/onu-guard.conf 2>/dev/null || true
 onu-svc start netifd -- /usr/sbin/netifd -c /run/config -r /run/resolv.conf.auto -h /usr/sbin/onu-apply || {
 	warn "netifd is no service of procd: started once"
 	netifd -c /run/config -r /run/resolv.conf.auto -h /usr/sbin/onu-apply &
@@ -318,7 +297,7 @@ onu-svc start trials -- /usr/lib/onu/onu-change watch ||
 # call onu-act and read the state of omcid, netifd and dhcp6d. Its directory
 # of /run holds its log and its copy of the token of scripts, if a person made
 # one (the store's, which root alone reads); the two copies of the boot
-# loader's environment, which it shows, are its group's to read, and no other
+# loader's environment, which it shows, are its group's to read, and no othe
 # partition of the flash.
 onu-svc start act -- /usr/lib/onu/onu-act || warn "the panel can change nothing"
 mkdir -p /run/pond && chown pond:pond /run/pond && chmod 700 /run/pond
